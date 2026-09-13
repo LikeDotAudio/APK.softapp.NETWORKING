@@ -1,0 +1,9 @@
+# What each switch last answered, written by APK:OS/netgear_switches.py every
+# time somebody opens a tab. Kept so an unreachable switch still draws its last
+# port table; untracked because thirteen agent sessions share this checkout and
+# a file the server rewrites on every browser refresh is a diff nobody wrote.
+#
+# The tracked half of this folder is switches.json (the inventory somebody typed)
+# and pushlog.json (the audit trail of writes). Those change when a person acts.
+*
+!.gitignore

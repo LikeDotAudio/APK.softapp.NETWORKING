@@ -1,0 +1,37 @@
+{
+  "entries": [
+    {
+      "timestamp": "2026-06-14T19:50:21.204335",
+      "switch_id": "switch-1",
+      "switch_host": "10.201.100.164",
+      "endpoint": "/api/v1/arp_table_flush",
+      "old_value": {},
+      "new_value": {
+        "flush": true
+      },
+      "result": "Failed to parse response from /api/v1/arp_table_flush: error decoding response body"
+    },
+    {
+      "timestamp": "2026-06-15T11:34:14.311592",
+      "switch_id": "switch-2",
+      "switch_host": "10.201.100.178",
+      "endpoint": "/api/v1/arp_table_flush",
+      "old_value": {},
+      "new_value": {
+        "flush": true
+      },
+      "result": "Failed to parse response from /api/v1/arp_table_flush: error decoding response body"
+    },
+    {
+      "timestamp": "2026-06-15T12:23:09.499645",
+      "switch_id": "switch-1",
+      "switch_host": "10.201.100.164",
+      "endpoint": "/api/v1/arp_table_flush",
+      "old_value": {},
+      "new_value": {
+        "flush": true
+      },
+      "result": "Failed to parse response from /api/v1/arp_table_flush: expected value at line 1 column 1"
+    }
+  ]
+}

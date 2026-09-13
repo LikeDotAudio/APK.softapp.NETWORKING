@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<!--
+    The Network display's page — every interface on this host, and what is on the
+    far end of it.
+
+    IT IS NOT NAMED FOR A VENDOR ANY MORE, and that is a claim about scope
+    rather than a rename. What a port's far end turns out to be is a switch, a
+    router, a media converter or an access point, and on this bench it is
+    already two vendors (PLAN-453.01) with only one of them able to be listed.
+    So the page opens on CANDIDATES — one per physical interface, from
+    /api/network/candidates, drawn dashed because nothing has been asked on the
+    wire — and the Netgear M4350 path is what a candidate becomes once somebody
+    logs into it. The tab strip below is still the M4350's eleven views; making
+    those the shell's own tabs and documents is PLAN-516.01.
+
+    THIS FILE WAS A JINJA TEMPLATE AND IS NOT ONE ANY MORE. Upstream, Flask
+    rendered the switch toggles server-side from config/switches.json before the
+    browser ever saw the page. Here the page is a static file under
+    APK:Softapps — served by APK:OS/server.py the same way every other `web`
+    display is served, with no template engine anywhere in the path — so the
+    toggles are built at the bottom of this file from GET /api/netgear/switches.
+    A `{% ... %}` reintroduced here would ship to the browser as literal text.
+
+    Asset paths are RELATIVE for the same reason: upstream mounted itself at the
+    web root and could say `/static/js/…`; this page is served from
+    `/APK:Softapps/Networking/Switch/` and an absolute path would leave the
+    folder. Script order still matters — state first, then utilities, then
+    features, then nav, which depends on every tab being defined.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network — Interfaces and their far ends</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!--
+        SheetJS is the .xlsx writer, and it is OPTIONAL. It is the one thing on
+        this page that comes off the internet, and this OS runs on benches that
+        have no route off the site. tables.js checks for it and falls back to
+        CSV, so a bench with no route gets a working Export button rather than a
+        broken one.
+    -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- Top bar with switch toggles -->
+    <div class="topbar">
+        <div class="logo">Network</div>
+        <div class="switch-toggles" id="switchToggles">
+            <!-- Toggle buttons are inserted before this marker by bootSwitches(). -->
+            <button class="add-switch-btn" onclick="showAddSwitch()">+ Add</button>
+            <button class="all-toggle" id="allToggle" onclick="toggleAllMode()">All Switches</button>
+            <div class="refresh-controls">
+                <button class="btn btn-sm btn-secondary" onclick="refreshCurrentTab()">Refresh</button>
+                <label class="auto-refresh-label">
+                    <input type="checkbox" id="autoRefreshToggle" onchange="toggleAutoRefresh()">
+                    Auto-refresh
+                </label>
+                <!--
+                    WHICH OF THE TWO MECHANISMS DREW WHAT IS ON SCREEN, said out
+                    loud. A retained leaf off the DataBus and a fresh login over
+                    /api/netgear/* look identical once they are a table, and a
+                    silent downgrade to the second one is how nobody notices the
+                    agent has been dead for a week. js/bus.js writes it.
+
+                    It borrows `auto-refresh-label` rather than declaring a
+                    class of its own: it sits in the same control cluster and
+                    wants the same size and colour, and a second rule saying so
+                    would be a second place to change it.
+                -->
+                <span id="busSource" class="auto-refresh-label"></span>
+            </div>
+            <div class="search-box">
+                <input type="text" id="globalSearch" placeholder="Search IP, MAC, VLAN, port..." onkeydown="if(event.key==='Enter')runSearch()">
+                <button onclick="runSearch()">Search</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- Side navigation -->
+        <div class="sidebar" id="sidebar">
+            <div class="nav-item active" data-tab="visualize" onclick="navTo('visualize')">Visualize</div>
+            <div class="nav-item" data-tab="ports" onclick="navTo('ports')">Ports</div>
+            <div class="nav-item" data-tab="neighbors" onclick="navTo('neighbors')">MAC / Neighbors</div>
+            <div class="nav-item" data-tab="poe" onclick="navTo('poe')">PoE</div>
+            <div class="nav-item" data-tab="lag" onclick="navTo('lag')">LAG</div>
+            <div class="nav-item" data-tab="vlans" onclick="navTo('vlans')">VLANs</div>
+            <div class="nav-item" data-tab="trunks" onclick="navTo('trunks')">Trunks</div>
+            <div class="nav-item" data-tab="qos" onclick="navTo('qos')">QoS</div>
+            <div class="nav-divider"></div>
+            <div class="nav-item" data-tab="pushlog" onclick="navTo('pushlog')">Push Log</div>
+            <div class="nav-divider"></div>
+            <div class="nav-item" data-tab="manage" onclick="navTo('manage')">Manage Switches</div>
+            <div class="nav-item" data-tab="overview" onclick="navTo('overview')">Switch Status</div>
+        </div>
+
+        <!-- Content area -->
+        <div class="content" id="contentArea">
+            <p class="loading">Loading switches...</p>
+        </div>
+    </div>
+
+    <!-- Push confirmation modal -->
+    <div id="pushModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3>Confirm PUSH to Switch</h3>
+            <div id="pushModalDetails"></div>
+            <div style="margin-top:15px;display:flex;gap:10px;justify-content:flex-end;">
+                <button class="btn btn-secondary" onclick="cancelPush()">Cancel</button>
+                <button class="btn btn-primary" id="pushConfirmBtn" onclick="confirmPush()">PUSH</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add switch modal -->
+    <div id="addSwitchModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3>Add Switch</h3>
+            <div class="form-row"><label>Name:</label><input type="text" id="newName" placeholder="e.g. Lobby Switch"></div>
+            <div class="form-row"><label>Host/IP:</label><input type="text" id="newHost" placeholder="e.g. 10.201.100.164"></div>
+            <!--
+                The vendor decides whether this page may query the switch at all.
+                A PICKER AND NOT A TEXT FIELD: the server validates the word
+                against a closed set and refuses anything else, so a free-text
+                typo would be a row that could not be added rather than a row
+                that quietly became a Netgear. js/switches.js holds the reason.
+            -->
+            <div class="form-row"><label>Vendor:</label><select id="newVendor">
+                <option value="netgear">Netgear — REST API, readable here</option>
+                <option value="trendnet">TRENDnet — SNMP, read by trendnet-agent</option>
+            </select></div>
+            <div class="form-row"><label>Model:</label><input type="text" id="newModel" placeholder="e.g. M4350-44M4X4V"></div>
+            <div class="form-row"><label>Location:</label><input type="text" id="newLocation" placeholder="e.g. Server Room"></div>
+            <div style="margin-top:15px;display:flex;gap:10px;justify-content:flex-end;">
+                <button class="btn btn-secondary" onclick="document.getElementById('addSwitchModal').style.display='none'">Cancel</button>
+                <button class="btn btn-primary" onclick="addSwitch()">Add Switch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS: load order matters — state first, then utilities, then features -->
+    <script src="js/state.js"></script>
+    <script src="js/utils.js"></script>
+    <!--
+        The simulator sits in front of api.js because api.js calls into it: an
+        assumed switch is answered here rather than over a route no static host
+        serves. It talks to nothing and never will.
+    -->
+    <script src="js/simulator.js"></script>
+    <!--
+        And the bus reader sits in front of api.js for the same reason: api.js
+        asks the DataBus before it asks the switch. It speaks no MQTT — it reads
+        the store the shell keeps at APK:OS/Network/switch-bus, through the
+        parent window, and answers null everywhere there is no shell.
+    -->
+    <script src="js/bus.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/tables.js"></script>
+    <script src="js/push.js"></script>
+    <script src="js/switches.js"></script>
+
+    <!-- Tabs: one file per tab -->
+    <script src="js/tabs/overview.js"></script>
+    <script src="js/tabs/visualize.js"></script>
+    <script src="js/tabs/ports.js"></script>
+    <script src="js/tabs/neighbors.js"></script>
+    <script src="js/tabs/poe.js"></script>
+    <script src="js/tabs/lag.js"></script>
+    <script src="js/tabs/vlans.js"></script>
+    <script src="js/tabs/trunks.js"></script>
+    <script src="js/tabs/qos.js"></script>
+    <script src="js/tabs/pushlog.js"></script>
+
+    <!-- Editors: one file per edit action -->
+    <script src="js/editors/device.js"></script>
+    <script src="js/editors/ports.js"></script>
+    <script src="js/editors/poe.js"></script>
+
+    <!-- Search -->
+    <script src="js/search.js"></script>
+
+    <!-- Navigation (depends on all tabs being loaded) -->
+    <script src="js/nav.js"></script>
+
+    <!-- The switch toggles, and the first selection -->
+    <script src="js/boot.js"></script>
+</body>
+</html>

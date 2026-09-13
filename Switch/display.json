@@ -1,0 +1,17 @@
+{
+  "id": "Networking_Switch",
+  "name": "Switch Manager",
+  "icon": "🔀",
+  "group": "Networking",
+  "subGroup": "Switch",
+  "stage": "07c",
+  "kind": "web",
+  "class": "execution",
+  "entry": "index.html",
+  "tech": "web",
+  "app": "APK:Softapps/Networking/Switch/index.html",
+  "description": "The Netgear M4350 switch manager — eleven views over one switch or the whole fleet: Visualize, Ports, MAC/Neighbors, PoE, LAG, VLANs, Trunks, QoS, Push Log, Manage Switches, Switch Status. Vanilla JS with no build step. It reaches a switch through APK:OS/server.py's /api/netgear/* routes, which run the netgear-cli agent at APK:BareMetal/Vendors/Netgear/apkaudio-netgear; nothing here speaks to a switch directly and no credential reaches the browser. APK:OS opens it as the Network display under 07c · Monitor.",
+  "requires": ["/api/netgear/switches", "/api/netgear/pushlog"],
+  "topic": "APK.audio/Gui/Softapps/Networking/Switch",
+  "autostart": false
+}

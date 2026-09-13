@@ -1,0 +1,178 @@
+/* Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub */
+/* MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0b1929; color: #d0d8e0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Top bar */
+.topbar { background: #0d2137; padding: 10px 20px; border-bottom: 2px solid #1a3a5c; display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+.topbar .logo { color: #e8872a; font-size: 18px; font-weight: bold; white-space: nowrap; }
+.switch-toggles { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.switch-toggle { padding: 5px 14px; background: #112d4a; color: #7a8fa3; border: 1px solid #1a3a5c; border-radius: 4px; cursor: pointer; font-size: 13px; transition: all 0.15s; }
+.switch-toggle:hover { color: #eee; border-color: #e8872a; }
+.switch-toggle.active { background: #e8872a; color: white; border-color: #e8872a; }
+.add-switch-btn { padding: 5px 10px; background: none; color: #4a6070; border: 1px dashed #2a4a60; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.add-switch-btn:hover { color: #8aa0b0; border-color: #5a7a90; }
+.all-toggle { padding: 5px 14px; background: #112d4a; color: #7a8fa3; border: 1px solid #1a3a5c; border-radius: 4px; cursor: pointer; font-size: 13px; margin-left: auto; transition: all 0.15s; }
+.all-toggle:hover { color: #eee; border-color: #e8872a; }
+.all-toggle.active { background: #c06a10; color: #fff; border-color: #e8872a; }
+.refresh-controls { display: flex; align-items: center; gap: 8px; margin-left: 8px; }
+.auto-refresh-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #7a8fa3; cursor: pointer; white-space: nowrap; }
+.auto-refresh-label input[type="checkbox"] { accent-color: #e8872a; }
+
+/* Layout */
+.main { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 180px; background: #0d2137; border-right: 1px solid #1a3a5c; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+.sidebar .nav-item { padding: 12px 18px; color: #6a8098; font-size: 13px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s; }
+.sidebar .nav-item:hover { color: #eee; background: #112d4a; }
+.sidebar .nav-item.active { color: #e8872a; border-left-color: #e8872a; background: #081625; }
+.sidebar .nav-divider { height: 1px; background: #1a3a5c; margin: 8px 0; }
+.content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px; }
+
+/* Components */
+.section { background: #0d2137; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+.section h2 { color: #e8872a; margin-bottom: 15px; font-size: 18px; }
+.btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; margin: 3px; }
+.btn-primary { background: #e8872a; color: white; }
+.btn-primary:hover { background: #c06a10; }
+.btn-secondary { background: #112d4a; color: white; border: 1px solid #e8872a; }
+.btn-secondary:hover { background: #1a3a5c; }
+.btn-danger { background: #6e2020; color: white; }
+.btn-danger:hover { background: #521818; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Forms */
+input, select { padding: 8px 12px; border: 1px solid #1a3a5c; border-radius: 4px; background: #081625; color: #d0d8e0; font-size: 13px; }
+input:focus, select:focus { outline: none; border-color: #e8872a; }
+.form-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.form-row label { min-width: 80px; color: #7a8fa3; font-size: 13px; }
+.form-row input { flex: 1; min-width: 150px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th { background: #112d4a; color: #e8872a; padding: 8px 12px; text-align: left; font-size: 13px; position: sticky; top: 0; z-index: 1; }
+td { padding: 8px 12px; border-bottom: 1px solid #1a3a5c; font-size: 13px; }
+tr:hover td { background: #081625; }
+.table-scroll { overflow-x: auto; }
+
+/* Status */
+.status-up { color: #4ec89c; }
+.status-down { color: #d45050; }
+.loading { color: #6a8098; font-style: italic; }
+.error { color: #d45050; }
+.muted { color: #3a5568; }
+/* The switch answered and the answer is none — a fact, not furniture. Same
+   shape as .muted, .status-up's green instead of .muted's grey, so a
+   confirmed empty table (PLAN-860.01) does not read as the em-dash placeholder
+   .muted also draws inside a <td>. */
+.confirmed-empty { color: #4ec89c; }
+
+/* Device info grid */
+.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+.device-stat { background: #112d4a; border-radius: 6px; padding: 12px; }
+.device-stat .label { color: #6a8098; font-size: 11px; text-transform: uppercase; }
+.device-stat .value { color: #e8872a; font-size: 16px; font-weight: bold; margin-top: 4px; }
+
+/* Edit controls */
+.edit-btn { padding: 2px 8px; font-size: 11px; cursor: pointer; background: #112d4a; color: #e8872a; border: 1px solid #1a3a5c; border-radius: 3px; }
+.edit-btn:hover { background: #1a3a5c; }
+.toggle-btn { padding: 3px 10px; font-size: 11px; cursor: pointer; border-radius: 3px; border: none; }
+.toggle-on { background: #1a4a30; color: #4ec89c; }
+.toggle-off { background: #4a1a1a; color: #d45050; }
+
+/* Modals */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal { background: #0d2137; border-radius: 8px; padding: 25px; min-width: 400px; max-width: 600px; border: 1px solid #1a3a5c; }
+.modal h3 { color: #e8872a; margin-bottom: 15px; }
+
+/* Status messages */
+.status-msg { padding: 8px 12px; border-radius: 4px; margin: 10px 0; font-size: 13px; }
+.status-success { background: #0d2a1a; color: #4ec89c; border: 1px solid #1a4a30; }
+.status-error { background: #2a0d0d; color: #d45050; border: 1px solid #4a1a1a; }
+
+/* Switch cards */
+.switch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.switch-card { background: #112d4a; border-radius: 8px; padding: 12px; border: 1px solid #1a3a5c; }
+.switch-card h3 { color: #e8872a; margin-bottom: 6px; font-size: 14px; }
+.switch-card .info { color: #7a8fa3; font-size: 12px; margin-bottom: 2px; }
+.switch-card .info span { color: #c0c8d0; }
+
+/* Port visualization */
+.port-visual { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.port-box { width: 38px; height: 38px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; cursor: default; border: 1px solid #1a3a5c; position: relative; }
+.port-box .port-num { font-size: 10px; }
+.port-box .port-vlan { font-size: 7px; opacity: 0.8; }
+.port-box.link-up { border-color: #e8872a; }
+.port-box.link-down { opacity: 1; }
+.port-box:hover { transform: scale(1.3); z-index: 2; box-shadow: 0 0 8px rgba(232,135,42,0.5); }
+.port-box.poe-active { animation: poePulse 2s ease-in-out infinite; }
+@keyframes poePulse {
+    0%, 100% { opacity: 0.45; box-shadow: 0 0 4px rgba(232,135,42,0.3); }
+    50% { opacity: 1; box-shadow: 0 0 14px rgba(232,135,42,0.9); }
+}
+.port-box .poe-dot { position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: #e8872a; }
+
+/* Table toolbar */
+.table-toolbar { display: flex; gap: 6px; margin-top: 12px; margin-bottom: -4px; }
+.table-toolbar button { padding: 4px 12px; font-size: 11px; cursor: pointer; border-radius: 3px; border: 1px solid #1a3a5c; background: #112d4a; color: #7a8fa3; transition: all 0.15s; }
+.table-toolbar button:hover { color: #eee; border-color: #e8872a; }
+.table-toolbar .copied { color: #e8872a; border-color: #e8872a; }
+
+/* Search */
+.search-box { display: flex; gap: 4px; margin-left: 10px; }
+.search-box input { padding: 5px 10px; width: 220px; background: #081625; border: 1px solid #1a3a5c; border-radius: 4px; color: #d0d8e0; font-size: 13px; }
+.search-box input:focus { border-color: #e8872a; outline: none; }
+.search-box button { padding: 5px 12px; background: #e8872a; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.search-box button:hover { background: #c06a10; }
+.search-result-row { cursor: pointer; }
+.search-result-row:hover td { background: #1a3a5c !important; }
+
+/* A CANDIDATE IS DRAWN AS A GUESS, and the styling is the whole of that claim.
+   A confirmed switch is orange; a candidate is dashed and unfilled, so a
+   technician can tell across the room which toggles are hardware somebody
+   logged into and which are this host saying "there is a cable in me and it
+   goes somewhere". The two must never look alike — a guess that renders as a
+   fact is worse than no guess at all. See APK:OS/network_candidates.py. */
+.switch-toggle.switch-candidate { border-style: dashed; background: transparent; color: #5f7f9a; }
+.switch-toggle.switch-candidate::before { content: '~ '; opacity: 0.7; }
+.switch-toggle.switch-candidate.active { background: #1a3a5c; color: #e8e2d0; border-color: #7a8fa3; }
+
+/* A CANDIDATE IS `kinda`, THE SAME TONE AS `.unasked` BELOW, and the ruling is
+   written down beside `unaskedPanel()` in js/utils.js. `contracts/tokens/state.json`
+   makes `declared` and `unasked` both `kinda`, so a guess nobody committed and a
+   committed row nobody could reach are one colour and two words. This card was
+   dashed blue on #112d4a until PLAN-892.01 — a fourth visual grammar for "nothing
+   is wrong and nothing was asked" on a page that already had three too many. The
+   DASH is kept: it is what says provisional, and it is not a second colour. */
+.candidate-card { background: #241a0d; border: 1px dashed #7a5a2a; border-radius: 8px; padding: 16px; max-width: 640px; }
+.candidate-card h2 { color: #e8872a; margin-bottom: 4px; font-size: 16px; }
+.candidate-card .info { color: #a08a68; font-size: 12px; margin-top: 6px; }
+.candidate-card .info span { color: #d8c8a8; }
+.candidate-card .evidence { display: inline-block; background: #1a1206; border: 1px solid #7a5a2a; border-radius: 3px; padding: 1px 6px; margin-right: 4px; color: #c8a86a; }
+
+/* An ASSUMED switch: declared in the committed inventory, never logged into,
+   every reading simulated. Dashed like a candidate because both are things
+   nobody has asked, and amber rather than blue because this one is a switch
+   with a model and a serial rather than a guess about a cable. */
+.switch-toggle.switch-assumed { border-style: dashed; border-color: #7a5a2a; background: transparent; color: #b08a4a; }
+.switch-toggle.switch-assumed::before { content: '~ '; opacity: 0.7; }
+.switch-toggle.switch-assumed.active { background: #3a2a12; color: #e8c88a; border-color: #e8872a; }
+
+.sim-banner { border: 1px dashed #7a5a2a; background: #241a0d; border-radius: 6px; padding: 9px 12px; margin-bottom: 14px; font-size: 12px; line-height: 1.5; color: #b08a4a; }
+.sim-banner b { color: #e8872a; margin-right: 6px; }
+.sim-banner code { color: #c8a86a; }
+
+/* A READ THAT WAS NEVER ATTEMPTED. Not `.error`, because nothing is wrong with
+   the switch: either this host has no interface on the row's subnet, or the row
+   belongs to a vendor this page cannot speak to. Amber and not grey because
+   contracts/tokens/state.json rules that an unconfirmed claim is `kinda` and
+   says why in writing -- grey reads as furniture. SOLID where .sim-banner is
+   dashed: that one warns about numbers it invented, and this one has none.
+   Same three values as .sim-banner above; no colour is introduced here. */
+.unasked { border: 1px solid #7a5a2a; background: #241a0d; border-radius: 6px; padding: 9px 12px; margin-bottom: 14px; font-size: 12px; line-height: 1.5; color: #b08a4a; }
+.unasked b { color: #e8872a; margin-right: 6px; }
+.unasked code { color: #c8a86a; }
+
+.sim-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px dashed #7a5a2a; border-radius: 3px; font-size: 10px; font-weight: normal; color: #b08a4a; vertical-align: middle; }
+.candidate-note { margin-top: 14px; padding-top: 10px; border-top: 1px solid #1a3a5c; color: #7a8fa3; font-size: 12px; }
+.candidate-note b { color: #d4a050; }

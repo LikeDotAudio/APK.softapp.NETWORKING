@@ -1,0 +1,56 @@
+{
+  "switches": [
+    {
+      "id": "switch-1",
+      "name": "Broadcast",
+      "vendor": "netgear",
+      "host": "10.201.100.164",
+      "network": "10.201.100.0/24",
+      "model": "M4350-44M4X4V",
+      "location": "Server Room",
+      "notes": "Primary network switch",
+      "serial": "7FS959530007C",
+      "firmware": "14.0.6.19",
+      "mac": "28:94:01:7C:04:94"
+    },
+    {
+      "id": "switch-2",
+      "name": "Stadium-Event",
+      "vendor": "netgear",
+      "host": "10.201.100.178",
+      "network": "10.201.100.0/24",
+      "model": "M4350-44M4X4V",
+      "location": "",
+      "notes": "",
+      "serial": "7FRA5951A01E8",
+      "firmware": "14.0.6.19",
+      "mac": "28:94:01:7D:EA:01"
+    },
+    {
+      "id": "switch-3",
+      "name": "Draft Room",
+      "vendor": "netgear",
+      "host": "10.201.100.184",
+      "network": "10.201.100.0/24",
+      "model": "M4350-48G4XF",
+      "location": "",
+      "notes": "",
+      "serial": "7FX9595WA0226",
+      "firmware": "14.0.6.19",
+      "mac": "28:94:01:7D:0C:DC"
+    },
+    {
+      "id": "switch-4",
+      "name": "TRENDnet TEG-240WS",
+      "vendor": "trendnet",
+      "host": "",
+      "network": "",
+      "model": "TEG-240WS",
+      "location": "",
+      "notes": "SNMPv2c only, no REST API. Read by trendnet-agent, never by this app -- see APK:BareMetal/Vendors/TRENDnet/apkaudio-trendnet/config.ini. THE ADDRESS IS NOT RECORDED, AND THE HOLE IS NOW MEASURED RATHER THAN ASSUMED. 2026-09-06, from the machine that serves this page (44.44.44.156/16): a ping sweep of all 254 addresses on 44.44.44.0/24 learned 20 neighbours; every MAC was resolved against the IEEE MA-L registry and NOT ONE carries a TRENDnet OUI (782D7E, 0014D1, D8EB97, 3C8CF8) or a Cameo one (181725, 0018E7, 0040F4), Cameo being who builds this line. An SNMPv2c sysDescr get with community public against all 20 answered exactly twice -- a Brother printer and a Raspberry Pi. mDNS browse returned Chromecasts, a PS5, a Brother and an Apple speaker. The factory default 192.168.0.1 does not answer and is not on this segment. So the switch is not on any network this machine can reach, and no address could be invented that would be verified by anything. WHAT WOULD SETTLE IT: put the unit on a segment this host is on, then run 'trendnet-cli --host <address> device' -- which also settles whether SNMP is on at all, since it ships disabled on every generation of this line. PLAN-504.01 is that gap, closed BLOCKED- on physical access rather than on anything in this repository.",
+      "serial": "",
+      "firmware": "",
+      "mac": ""
+    }
+  ]
+}
