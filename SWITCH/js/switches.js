@@ -60,7 +60,7 @@ function foreignVendorPanel(el) {
     // a crate built out of `vendor`, so a word with neither behind it produces
     // three fluent falsehoods and no error. PLAN-507.01.
     if (!hasVendorAgent(vendor)) return unnamedVendorPanel(name, vendor, host);
-    const crate = `APK:DOCKERS/APK:BareMetal/SRC/Vendors/…/apkaudio-${vendor}`;
+    const crate = `APK:PODS/APK:BareMetal/SRC/Vendors/…/apkaudio-${vendor}`;
     return `<div class="section">
         <h2>${name}</h2>` + unaskedPanel(
         `NOT ASKED — ${vendor.toUpperCase()} IS READ OVER SNMP, NOT BY THIS PAGE.`,

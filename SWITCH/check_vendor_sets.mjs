@@ -3,7 +3,7 @@
 /**
  * check_vendor_sets.mjs — the vendor vocabulary is stated twice and must match.
  *
- *   node "APK:DOCKERS/APK:audio:WebPortal/SRC/APK:Softapps/Networking/Switch/check_vendor_sets.mjs"
+ *   node "APK:PODS/APK:audio:WebPortal/SRC/APK:Softapps/Networking/Switch/check_vendor_sets.mjs"
  *
  * `VENDORS = ('netgear', 'trendnet')` in `APK:OS/netgear_switches.py` is the
  * closed set the server checks on the way into the inventory, and its own
