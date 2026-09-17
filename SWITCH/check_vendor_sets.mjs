@@ -3,7 +3,7 @@
 /**
  * check_vendor_sets.mjs — the vendor vocabulary is stated twice and must match.
  *
- *   node "APK:PODS/APK:audio:WebPortal/SRC/APK:Softapps/Networking/Switch/check_vendor_sets.mjs"
+ *   node "APK:PODS/POD:APK/APK:web:Static/SRC/APK:Softapps/NETWORKING/SWITCH/check_vendor_sets.mjs"
  *
  * `VENDORS = ('netgear', 'trendnet')` in `APK:OS/netgear_switches.py` is the
  * closed set the server checks on the way into the inventory, and its own
@@ -40,7 +40,9 @@ import { dirname, join } from 'node:path';
 const HERE = dirname(fileURLToPath(import.meta.url));
 // Switch -> Networking -> APK:Softapps -> SRC
 const SRC = join(HERE, '..', '..', '..');
-const PY = join(SRC, 'APK:OS', 'netgear_switches.py');
+// The server moved out of APK:OS into its own stack, APK:web:OsApi, beside
+// APK:web:Static in the pod root (2026-09-17): SRC -> APK:web:Static -> POD:APK.
+const PY = join(SRC, '..', '..', 'APK:web:OsApi', 'SRC', 'netgear_switches.py');
 const JS = join(HERE, 'js', 'switches.js');
 
 function read(path, what) {
