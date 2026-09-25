@@ -43,14 +43,14 @@
       "id": "switch-4",
       "name": "TRENDnet TEG-240WS",
       "vendor": "trendnet",
-      "host": "",
-      "network": "",
+      "host": "44.44.44.155",
+      "network": "44.44.0.0/16",
       "model": "TEG-240WS",
-      "location": "",
-      "notes": "SNMPv2c only, no REST API. Read by trendnet-agent, never by this app -- see APK:BareMetal/Vendors/TRENDnet/apkaudio-trendnet/config.ini. THE ADDRESS IS NOT RECORDED, AND THE HOLE IS NOW MEASURED RATHER THAN ASSUMED. 2026-09-06, from the machine that serves this page (44.44.44.156/16): a ping sweep of all 254 addresses on 44.44.44.0/24 learned 20 neighbours; every MAC was resolved against the IEEE MA-L registry and NOT ONE carries a TRENDnet OUI (782D7E, 0014D1, D8EB97, 3C8CF8) or a Cameo one (181725, 0018E7, 0040F4), Cameo being who builds this line. An SNMPv2c sysDescr get with community public against all 20 answered exactly twice -- a Brother printer and a Raspberry Pi. mDNS browse returned Chromecasts, a PS5, a Brother and an Apple speaker. The factory default 192.168.0.1 does not answer and is not on this segment. So the switch is not on any network this machine can reach, and no address could be invented that would be verified by anything. WHAT WOULD SETTLE IT: put the unit on a segment this host is on, then run 'trendnet-cli --host <address> device' -- which also settles whether SNMP is on at all, since it ships disabled on every generation of this line. PLAN-504.01 is that gap, closed BLOCKED- on physical access rather than on anything in this repository.",
+      "location": "APK-LAB",
+      "notes": "SNMPv2c only, no REST API. Read by trendnet-agent, never by this app -- see APK:BareMetal/Vendors/TRENDnet/apkaudio-trendnet/config.ini and the fact note TEG-240WS-facts.md beside it. THE HOLE IS NOW CLOSED: PLAN-504.01 was BLOCKED- on physical access, and physical access happened. 2026-09-25 a second NIC was cabled to the switch, the web UI answered, it was factory-reset to clear an unknown password (it was configured as RLH-Main-Sw / LAN Closet at 192.168.1.11), given System Name APK-LAB-SWITCH / Location APK-LAB, and set to DHCP. It now holds a bench lease at 44.44.44.155 and answers ICMP and HTTP there. Hardware revision C1.0R/C2.0R (firmware 3.02.03 is the combined C1/C2 image); web UI is bare HTTP/0.9, password admin, no username. THE HOST IS A DHCP LEASE, so identity is the MAC (00:14:D1:1E:A0:5F), never this address -- a re-lease can move it. SNMP IS STILL UNVERIFIED: it ships disabled on this line and must be enabled with a read-only community in the web UI; 'trendnet-cli --host 44.44.44.155 --community <ro> device' is the one command that settles whether this unit has an agent at all.",
       "serial": "",
-      "firmware": "",
-      "mac": ""
+      "firmware": "3.02.03",
+      "mac": "00:14:D1:1E:A0:5F"
     }
   ]
 }
