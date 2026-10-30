@@ -35,20 +35,34 @@ function cancelPush() {
 async function confirmPush() {
     if (!pendingPush) return;
     const {switchId, endpoint, data, oldValue, callback} = pendingPush;
-    document.getElementById('pushConfirmBtn').disabled = true;
-    document.getElementById('pushConfirmBtn').textContent = 'Pushing...';
-    const result = isAssumed(switchId)
-        ? simulatedPush(assumedSwitches[switchId], endpoint, data, oldValue)
-        : await (await fetch(`${API_BASE}/switches/${switchId}/set`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({endpoint, data, old_value: oldValue})
-        })).json();
-    document.getElementById('pushModal').style.display = 'none';
-    document.getElementById('pushConfirmBtn').disabled = false;
-    document.getElementById('pushConfirmBtn').textContent = 'PUSH';
+    const btn = document.getElementById('pushConfirmBtn');
+    btn.disabled = true;
+    btn.textContent = 'Pushing...';
+    // A failed POST (network down, server gone, a non-JSON reply) is an answer
+    // too: it comes back as {error} through the same callback, so the modal
+    // closes and the editor shows it — never a modal stuck on 'Pushing...'.
+    let result;
+    try {
+        if (isAssumed(switchId)) {
+            result = simulatedPush(assumedSwitches[switchId], endpoint, data, oldValue);
+        } else {
+            const r = await fetch(`${API_BASE}/switches/${switchId}/set`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({endpoint, data, old_value: oldValue})
+            });
+            result = await r.json().catch(() => ({error: `HTTP ${r.status} ${r.statusText} — reply was not JSON`}));
+            if (!r.ok && !result.error) result = {...result, error: `HTTP ${r.status} ${r.statusText}`};
+        }
+    } catch (e) {
+        result = {error: `push did not reach the server: ${e && e.message ? e.message : e}`};
+    } finally {
+        document.getElementById('pushModal').style.display = 'none';
+        btn.disabled = false;
+        btn.textContent = 'PUSH';
+        pendingPush = null;
+    }
     if (callback) callback(result);
-    pendingPush = null;
 }
 
 async function apiSet(switchId, endpoint, data, oldValue, description) {
