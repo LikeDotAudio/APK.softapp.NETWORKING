@@ -24,6 +24,23 @@ const API_BASE = '/api/netgear';
 const ASSUMED_INVENTORY = 'config/switches.json';
 const ASSUMED_PUSHLOG = 'config/pushlog.json';
 
+// WHERE THE SWITCH ENGINE IS. PLUGIN.SNMP (`apkaudio-mib`, image switch-gui:local)
+// is the engine: it turns a switch's MIB into a UI schema and is the live SNMP
+// gateway (GET / WALK / SET). This page is the only switch UI; the engine
+// serves no page of its own (PLAN-3416.01, owner decision 2026-10-30). It is
+// reached same-origin through the Traffic-Router at `/plugins/snmp/`.
+// Overridable for a bench: `?snmp=<base>` on this page's URL, or
+// `window.APK_SNMP_BASE` set before this file loads. Always ends in `/`.
+const SNMP_BASE = (() => {
+    let base = '/plugins/snmp/';
+    try {
+        const fromUrl = new URLSearchParams(location.search).get('snmp');
+        if (fromUrl) base = fromUrl;
+        else if (typeof window !== 'undefined' && window.APK_SNMP_BASE) base = window.APK_SNMP_BASE;
+    } catch { /* no location (a test harness): keep the default */ }
+    return base.endsWith('/') ? base : base + '/';
+})();
+
 // id -> the inventory row it was assumed from. NON-EMPTY ONLY when the live
 // inventory could not be reached: an assumed switch is a switch this repository
 // declares and nothing has logged into, and every read against one is answered

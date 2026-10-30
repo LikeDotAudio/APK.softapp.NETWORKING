@@ -1,6 +1,8 @@
 # NETWORK.Switch — Switch Manager
 
-> 🔀 **Switch Manager** — the Netgear M4350 switch manager of APK.audio: eleven views over one switch or the whole fleet, in vanilla JS with no build step. APK:OS opens it as the **Network** display.
+> 🔀 **Switch Manager** — the one switch UI of APK.audio: Netgear M4350 views over one switch or the whole fleet, and a MIB-driven view (read + write) for any SNMP switch through the PLUGIN.SNMP engine. Vanilla JS, no build step. APK:OS opens it as the **Network** display.
+>
+> **The plugin is the engine; this softapp is the only UI.** PLUGIN.SNMP serves no page (PLAN-3416.01).
 
 ---
 
@@ -8,7 +10,7 @@
 * **Family**: Soft App (`kind: web`, `class: execution`)
 * **Category**: `HARDWARE_AND_NETWORK` — launcher group `Networking` › `Switch`
 * **Pipeline Stage**: `07c` · Monitor
-* **Talks to**: the OsApi server (`PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py`), which runs `netgear-cli` from `PODS/POD.THICK/PLUGINS/PLUGIN.NETGEAR/SRC/apkaudio-netgear`; and, when framed by the shell, the shell's switch-bus store (`PODS/POD.THIN/OS/Network/switch-bus/switch-bus.js`). Nothing here speaks to a switch directly, and no switch credential reaches the browser.
+* **Talks to**: the OsApi server (`PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py`), which runs `netgear-cli` from `PODS/POD.THICK/PLUGINS/PLUGIN.NETGEAR/SRC/apkaudio-netgear`; and, when framed by the shell, the shell's switch-bus store (`PODS/POD.THIN/OS/Network/switch-bus/switch-bus.js`). For any SNMP switch it talks to the PLUGIN.SNMP engine (`PODS/POD.THICK/PLUGINS/PLUGIN.SNMP`) at the same-origin `/plugins/snmp/` (`SNMP_BASE` in `js/state.js`). Nothing here speaks to a switch directly, and no switch credential reaches the browser.
 
 ---
 
@@ -19,7 +21,7 @@ A standalone Git repository mounted at `PODS/POD.THIN/Softapps/HARDWARE_AND_NETW
 |---|---|
 | `SWITCH/index.html` | The page: switch toggles, the nav, the push-confirmation modal. Loads SheetJS from `cdn.sheetjs.com` for `.xlsx` export. |
 | `SWITCH/display.json` | The launcher manifest (`id: Networking_Switch`, `app: APK:Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch/SWITCH/index.html`). |
-| `SWITCH/js/state.js` | Shared state, `API_BASE = '/api/netgear'`, the assumed-inventory paths, Refresh / Auto-refresh. |
+| `SWITCH/js/state.js` | Shared state, `API_BASE = '/api/netgear'`, `SNMP_BASE = '/plugins/snmp/'` (PLUGIN.SNMP engine), the assumed-inventory paths, Refresh / Auto-refresh. |
 | `SWITCH/js/boot.js` | Builds the switch toggles: live inventory → assumed inventory → candidates (below). |
 | `SWITCH/js/api.js` | `apiCall` — the one place a tab asks a switch a question: simulator, then bus, then HTTP. |
 | `SWITCH/js/bus.js` | Reads the retained `apkaudio-netgear` leaves through the parent shell (`window.parent.OS.switchBusRead`); speaks no MQTT itself. |
@@ -28,13 +30,14 @@ A standalone Git repository mounted at `PODS/POD.THIN/Softapps/HARDWARE_AND_NETW
 | `SWITCH/js/switches.js` | Manage Switches (add / remove), vendor handling (`DESCRIBED_VENDORS = ['netgear', 'trendnet']`). |
 | `SWITCH/js/search.js` | Global search over every native switch — IPs, MACs, VLANs, ports, hostnames. |
 | `SWITCH/js/tabs/*.js`, `SWITCH/js/editors/*.js` | One renderer per view; editors for device, ports and PoE. |
+| `SWITCH/js/tabs/mib.js` | The MIB (SNMP) view: renders the engine's MIB-derived schema; reads by WALK, writes by SET after a confirmation. |
 | `SWITCH/config/switches.json` | The tracked inventory a technician edits (three M4350s today). |
 | `SWITCH/config/pushlog.json` | The tracked audit trail of writes, written by the server. |
 | `SWITCH/config/snapshots/` | Untracked: what each switch last answered, written by the server. |
 | `SWITCH/check_vendor_sets.mjs` | Checks that `VENDORS` in `netgear_switches.py` and `DESCRIBED_VENDORS` in `switches.js` agree (exit 0 / 1 / 3). |
 
 ### The views
-Visualize (port map, VLAN colours from the sorted set), Ports, MAC / Neighbors, PoE, LAG, VLANs, Trunks, QoS, Push Log, Manage Switches, Switch Status.
+Visualize (port map, VLAN colours from the sorted set), Ports, MAC / Neighbors, PoE, LAG, VLANs, Trunks, QoS, MIB (SNMP), Push Log, Manage Switches, Switch Status.
 
 ### Where a switch list comes from — three answers, in order
 1. **Live**: `GET /api/netgear/switches` — switches the server can reach.
@@ -55,6 +58,14 @@ GET    /api/netgear/pushlog
 GET    /api/network/candidates
 ```
 
+### Engine routes it uses (PLUGIN.SNMP, under `SNMP_BASE`)
+```
+GET    /plugins/snmp/api/schema
+GET    /plugins/snmp/api/config
+GET    /plugins/snmp/api/walk?oid=&host=
+POST   /plugins/snmp/api/set   {oid, widget, value, host}
+```
+
 ---
 
 ## 🚀 Usage & Integration
@@ -62,7 +73,7 @@ GET    /api/network/candidates
 * **Declared topic**: `APK.audio/Gui/Softapps/Networking/Switch` (manifest only — the page publishes nothing).
 * **Run**: inside the shell (served with the OsApi `server.py`) for live switches; open `SWITCH/index.html` from any static host or disk to get the assumed, simulated inventory.
 * **Auto-refresh**: inside the shell it redraws when the bus says something new (no poll); elsewhere it falls back to a 5-second timer.
-* **Check**: `node SWITCH/check_vendor_sets.mjs` — currently exits 3 (see the note under Philosophy).
+* **Check**: `node SWITCH/check_vendor_sets.mjs` — exits 0 when the page and server vendor sets agree.
 * **After edits**: Soft Apps are baked into the `WEB.Frontend-Assets` and `DATABASE.server.SQL` images; rebuild both (`up-stack.sh WEB.Frontend-Assets`, `up-stack.sh DATABASE.server.SQL`) for a running bench to see a change.
 * **Remote Repository**: `https://github.com/LikeDotAudio/APK.softapp.NETWORKING.git`
 
@@ -73,12 +84,13 @@ The root `display.json` (`"entry": "main.py"`, "NMOS Broadcast") is an old templ
 ## 🏛 Philosophy
 The principles the code follows, and where it shows them:
 
+- **One switch UI; the plugin is the engine.** PLUGIN.SNMP keeps the MIB→schema engine, the live SNMP gateway and the API, and serves no page; this softapp is the only switch UI (owner decision 2026-10-30, PLAN-3416.01). The MIB tab renders whatever schema the engine returns and names no vendor, field or OID itself. — `SWITCH/js/tabs/mib.js`, `SNMP_BASE` in `SWITCH/js/state.js`
 - **The window is never empty, and never lies about why.** Live → assumed → candidates; an empty list and an unreachable server are different sentences. — `SWITCH/js/boot.js`
 - **A simulation is never mistaken for hardware.** Assumed switches are dashed, bannered and marked `simulated: true`; invented MACs and IPs come only from documentation ranges (RFC 7042, RFC 5737); identity comes from the inventory row, never invented. A live switch that is down stays an error. — `SWITCH/js/simulator.js`, `SWITCH/js/api.js`
-- **A frame may not write to hardware.** Every write goes through a page-level modal that shows the old and new value and says *before* confirming when nothing will leave the browser; the server confirms and logs it to the push log. This is the path the doctrine `🏛Philosophy/Doctrine/readme.A frame may not write to hardware.md` cites. — `SWITCH/js/push.js`
+- **A frame may not write to hardware.** Every Netgear write goes through a page-level modal that shows the old and new value and says *before* confirming when nothing will leave the browser; the server confirms and logs it to the push log. A MIB write asks for confirmation with the old and new value, the OID and the switch, shows the value the engine read back, and puts the control back on cancel or failure (`mibSet()` in `SWITCH/js/tabs/mib.js`). This is the path the doctrine `🏛Philosophy/Doctrine/readme.A frame may not write to hardware.md` cites. — `SWITCH/js/push.js`
 - **Ask the bus before the switch; one bus connection.** Retained agent leaves answer reads without a login; the page reads the shell's store rather than opening a second MQTT client, and every access to the parent is guarded. — `SWITCH/js/bus.js`, `SWITCH/js/api.js`
 - **Keep going on an error.** A server that does not answer at boot is a console note and the page falls through to the committed inventory; a cross-origin parent is the HTTP leg, not a fault; search skips (and says it skipped) candidates and non-native vendors instead of timing out on them. — `SWITCH/js/boot.js`, `SWITCH/js/bus.js`, `SWITCH/js/search.js`
 - **Names are data, not code.** Toggle names are set with `textContent` and data attributes, never interpolated into handlers. — `SWITCH/js/boot.js`
 - **Where it does not hold:**
-  - `check_vendor_sets.mjs` looks for the server at `PODS/APK:web:OsApi/SRC/netgear_switches.py`, a pre-rename path; the file is at `PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py`, so the check exits 3. The two sets do agree today (`netgear`, `trendnet`).
   - `confirmPush()` awaits the `/set` POST with no `catch`: a network failure leaves the modal open on "Pushing..." with the button disabled, against the Soft Apps rule of no uncaught promise rejections.
+  - The MIB tab shows one switch at a time; it is not part of All Switches or global search, and its writes reach no push log — PLUGIN.SNMP keeps no record of who changed what, which the doctrine requires.

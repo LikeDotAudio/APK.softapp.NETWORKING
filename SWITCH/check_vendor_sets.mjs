@@ -3,7 +3,7 @@
 /**
  * check_vendor_sets.mjs — the vendor vocabulary is stated twice and must match.
  *
- *   node "APK:PODS/POD:APK_THIN/APK:web:Frontend-Assets/SRC/APK:Softapps/NETWORKING/SWITCH/check_vendor_sets.mjs"
+ *   node PODS/POD.THIN/Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch/SWITCH/check_vendor_sets.mjs
  *
  * `VENDORS = ('netgear', 'trendnet')` in `APK:OS/netgear_switches.py` is the
  * closed set the server checks on the way into the inventory, and its own
@@ -38,11 +38,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-// Switch -> Networking -> APK:Softapps -> SRC
-const SRC = join(HERE, '..', '..', '..');
-// The server moved out of APK:OS into its own stack, APK:web:OsApi, beside
-// APK:web:Frontend-Assets in the pod root (2026-09-17): SRC -> APK:web:Frontend-Assets -> POD:APK.
-const PY = join(SRC, '..', '..', 'APK:web:OsApi', 'SRC', 'netgear_switches.py');
+// SWITCH -> NETWORK.Switch -> HARDWARE_AND_NETWORK -> Softapps -> POD.THIN, and
+// the server sits in that pod root as WEB.OsApi (POD.task naming, 2026-10-16).
+const POD = join(HERE, '..', '..', '..', '..');
+const PY = join(POD, 'WEB.OsApi', 'SRC', 'netgear_switches.py');
 const JS = join(HERE, 'js', 'switches.js');
 
 function read(path, what) {

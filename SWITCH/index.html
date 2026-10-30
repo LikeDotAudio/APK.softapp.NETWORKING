@@ -88,6 +88,8 @@
             <div class="nav-item" data-tab="vlans" onclick="navTo('vlans')">VLANs</div>
             <div class="nav-item" data-tab="trunks" onclick="navTo('trunks')">Trunks</div>
             <div class="nav-item" data-tab="qos" onclick="navTo('qos')">QoS</div>
+            <!-- The MIB-driven view: any switch, read + write, through the PLUGIN.SNMP engine at /plugins/snmp/ (PLAN-3416.01). -->
+            <div class="nav-item" data-tab="mib" onclick="navTo('mib')">MIB (SNMP)</div>
             <div class="nav-divider"></div>
             <div class="nav-item" data-tab="pushlog" onclick="navTo('pushlog')">Push Log</div>
             <div class="nav-divider"></div>
@@ -171,6 +173,7 @@
     <script src="js/tabs/trunks.js"></script>
     <script src="js/tabs/qos.js"></script>
     <script src="js/tabs/pushlog.js"></script>
+    <script src="js/tabs/mib.js"></script>
 
     <!-- Editors: one file per edit action -->
     <script src="js/editors/device.js"></script>
