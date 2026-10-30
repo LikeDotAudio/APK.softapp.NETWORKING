@@ -49,6 +49,6 @@ Server side: `PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py` (routes, `VENDORS
 | `js/simulator.js` | Deterministic payloads for assumed switches |
 | `js/push.js` | Confirmation modal and the write POST |
 | `js/switches.js` | Add / remove switches, vendor handling |
-| `js/search.js` | Search across every native switch |
+| `js/search.js` | Search across every native switch, plus MIB settings on every switch with a host (`mibSearch()` in `tabs/mib.js`) |
 | `js/tabs/*.js`, `js/editors/*.js` | One renderer per view; device / ports / PoE editors |
 | `check_vendor_sets.mjs` | Page ↔ server vendor-set check |

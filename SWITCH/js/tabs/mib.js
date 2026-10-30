@@ -22,6 +22,15 @@
 //
 // THE HOST. The selected switch's host when a switch is selected; otherwise the
 // engine's own default (api/config). The host box overrides both for this view.
+// The host is resolved ONCE per render and handed down to every read and write
+// under it, so a section drawn for one switch can only ever write to that switch
+// — which is what lets All Switches draw the same section once per row.
+//
+// ALL SWITCHES AND GLOBAL SEARCH. In All Switches mode the tab draws the chosen
+// section once per switch row (`loadMibAll`); global search walks each switch's
+// MIB root once and matches setting labels and values (`mibSearch`). Every row
+// with a host is asked, any vendor — the engine is vendor-neutral; a candidate
+// is a guess about a cable and is not.
 
 let mibSchema = null;
 let mibConfig = null;
@@ -51,8 +60,7 @@ function mibHost() {
     return selected?.dataset?.host || mibConfig?.host || '';
 }
 
-function mibQuery(oid) {
-    const host = mibHost();
+function mibQuery(oid, host) {
     return `?oid=${encodeURIComponent(oid)}${host ? `&host=${encodeURIComponent(host)}` : ''}`;
 }
 
@@ -62,14 +70,18 @@ function mibEl(tag, props = {}, ...children) {
     return el;
 }
 
+async function mibLoadSchema() {
+    if (!mibSchema) mibSchema = await snmpGet('api/schema');
+    if (!mibConfig) mibConfig = await snmpGet('api/config').catch(() => ({}));
+}
+
 async function loadMib() {
     const el = document.getElementById('contentArea');
     // A new selection or a nav click starts from the selected switch again.
     mibHostOverride = '';
     el.innerHTML = '<p class="loading">Asking the switch engine for its MIB schema...</p>';
     try {
-        if (!mibSchema) mibSchema = await snmpGet('api/schema');
-        if (!mibConfig) mibConfig = await snmpGet('api/config').catch(() => ({}));
+        await mibLoadSchema();
     } catch (e) {
         el.innerHTML = '';
         el.append(mibEl('p', {className: 'error',
@@ -77,7 +89,88 @@ async function loadMib() {
                 + 'It is PLUGIN.SNMP (container Plugin-SNMP); this tab has nothing to draw without it.'}));
         return;
     }
-    renderMibShell(el);
+    if (allMode) renderMibAll(el); else renderMibShell(el);
+}
+
+// The rows the MIB tab can ask: every toggle with a host that is not a candidate.
+function mibRows() {
+    return getAllSwitchIds().filter(sw => !sw.candidate && sw.host);
+}
+
+function mibSectionPicker(redraw) {
+    const picker = mibEl('div', {className: 'table-toolbar'});
+    mibSchema.sections.forEach((s, i) => {
+        const b = mibEl('button', {
+            className: `btn btn-sm ${i === mibSection ? 'btn-primary' : 'btn-secondary'}`,
+            textContent: s.title
+        });
+        b.onclick = () => { mibSection = i; redraw(); };
+        picker.append(b);
+    });
+    return picker;
+}
+
+// ALL SWITCHES: one section, once per switch, each read and written at its own host.
+function renderMibAll(el) {
+    el.innerHTML = '';
+    const head = mibEl('div', {className: 'section'});
+    head.append(mibEl('h2', {textContent: `MIB — ${mibSchema.module} · all switches`}));
+    head.append(mibSectionPicker(() => renderMibAll(el)));
+    el.append(head);
+    const rows = mibRows();
+    const skipped = getAllSwitchIds().length - rows.length;
+    if (skipped) {
+        head.append(mibEl('p', {className: 'muted', textContent: `${skipped} row(s) not asked — a candidate `
+            + 'or a row with no host has no switch for the engine to read.'}));
+    }
+    if (!mibSchema.sections.length) {
+        el.append(mibEl('p', {className: 'muted', textContent: 'This MIB has no configurable sections.'}));
+        return;
+    }
+    if (!rows.length) { el.append(mibEl('p', {className: 'muted', textContent: 'No switches configured'})); return; }
+    if (mibSection >= mibSchema.sections.length) mibSection = 0;
+    const s = mibSchema.sections[mibSection];
+    for (const sw of rows) {
+        const body = mibEl('div', {className: 'section'});
+        body.append(mibEl('h2', {textContent: `${sw.name} (${sw.host})`}));
+        el.append(body);
+        renderMibSection(body, s, sw.host);
+    }
+}
+
+// GLOBAL SEARCH: one walk of the MIB root per switch; a setting matches on its
+// label or its value. Returns rows in search.js's result shape. A switch the
+// engine cannot read is skipped and counted, not reported as "no matches".
+async function mibSearch(query) {
+    const results = [];
+    let unread = 0;
+    try { await mibLoadSchema(); } catch (e) { return {results, unread: -1}; }
+    const fields = [];
+    mibSchema.sections.forEach((s, i) => {
+        for (const f of s.fields) fields.push({f, s, i});
+        for (const g of s.grids) for (const c of g.columns) fields.push({f: c, s, i, grid: g});
+    });
+    await Promise.all(mibRows().map(async (sw) => {
+        let walk;
+        try { walk = await snmpGet('api/walk' + mibQuery(mibSchema.rootOid, sw.host)); }
+        catch (e) { unread++; return; }
+        for (const v of walk) {
+            const hit = fields.find(({f}) => v.oid === f.oid || v.oid.startsWith(f.oid + '.'));
+            if (!hit) continue;
+            const shown = String(mibEnumLabel(hit.f, v.value) ?? '');
+            if (![hit.f.label, shown, String(v.value)].some(t => (t || '').toLowerCase().includes(query))) continue;
+            const idx = v.oid.slice(hit.f.oid.length + 1);
+            results.push({
+                switchName: sw.name, switchId: sw.id,
+                type: 'MIB',
+                port: hit.grid && idx ? `${hit.grid.title} ${idx}` : '',
+                detail: `${hit.s.title} · ${hit.f.label} = ${shown}`,
+                source: v.oid,
+                tab: 'mib', mibSection: hit.i
+            });
+        }
+    }));
+    return {results, unread};
 }
 
 function renderMibShell(el) {
@@ -97,17 +190,7 @@ function renderMibShell(el) {
     hostInput.onkeydown = (e) => { if (e.key === 'Enter') apply.onclick(); };
     hostRow.append(mibEl('label', {textContent: 'Switch:'}), hostInput, apply);
     head.append(hostRow);
-
-    const picker = mibEl('div', {className: 'table-toolbar'});
-    mibSchema.sections.forEach((s, i) => {
-        const b = mibEl('button', {
-            className: `btn btn-sm ${i === mibSection ? 'btn-primary' : 'btn-secondary'}`,
-            textContent: s.title
-        });
-        b.onclick = () => { mibSection = i; renderMibShell(el); };
-        picker.append(b);
-    });
-    head.append(picker);
+    head.append(mibSectionPicker(() => renderMibShell(el)));
     el.append(head);
 
     if (!mibSchema.sections.length) {
@@ -117,10 +200,10 @@ function renderMibShell(el) {
     if (mibSection >= mibSchema.sections.length) mibSection = 0;
     const body = mibEl('div', {className: 'section'});
     el.append(body);
-    renderMibSection(body, mibSchema.sections[mibSection]);
+    renderMibSection(body, mibSchema.sections[mibSection], mibHost());
 }
 
-async function renderMibSection(body, s) {
+async function renderMibSection(body, s, host) {
     body.append(mibEl('h2', {textContent: s.title}));
     body.append(mibEl('p', {className: 'muted',
         textContent: `${s.fields.length} setting(s) · ${s.grids.length} table(s) · ${s.oid}`}));
@@ -129,7 +212,7 @@ async function renderMibSection(body, s) {
     if (s.fields.length) {
         const vals = {};
         try {
-            (await snmpGet('api/walk' + mibQuery(s.oid))).forEach(v => { vals[v.oid] = v.value; });
+            (await snmpGet('api/walk' + mibQuery(s.oid, host))).forEach(v => { vals[v.oid] = v.value; });
         } catch (e) {
             body.append(mibEl('p', {className: 'error', textContent: `Could not read the switch: ${e.message}`}));
         }
@@ -139,20 +222,20 @@ async function renderMibSection(body, s) {
         for (const f of s.fields) {
             const cur = vals[f.oid + '.0'] ?? vals[f.oid] ?? '';
             const label = mibEl('td', {textContent: f.label, title: f.help || ''});
-            const value = mibEl('td', {}, mibControl(f, f.oid, cur));
+            const value = mibEl('td', {}, mibControl(f, f.oid, cur, host));
             table.append(mibEl('tr', {}, label, value, mibEl('td', {className: 'muted', textContent: f.oid})));
         }
         body.append(mibEl('div', {className: 'table-scroll'}, table));
     }
-    for (const g of s.grids) body.append(await mibGrid(g));
+    for (const g of s.grids) body.append(await mibGrid(g, host));
 }
 
-async function mibGrid(g) {
+async function mibGrid(g, host) {
     const wrap = mibEl('div');
     wrap.append(mibEl('h3', {textContent: g.title, title: g.help || ''}));
     const rows = {};
     try {
-        for (const v of await snmpGet('api/walk' + mibQuery(g.oid))) {
+        for (const v of await snmpGet('api/walk' + mibQuery(g.oid, host))) {
             const col = g.columns.find(c => v.oid.startsWith(c.oid + '.'));
             if (!col) continue;
             const idx = v.oid.slice(col.oid.length + 1);
@@ -172,7 +255,7 @@ async function mibGrid(g) {
             const val = rows[idx][c.name] ?? '';
             // A table cell is already an instance: column OID + row index.
             const cell = c.index ? mibEl('b', {textContent: val})
-                : c.writable ? mibControl(c, `${c.oid}.${idx}`, val)
+                : c.writable ? mibControl(c, `${c.oid}.${idx}`, val, host)
                     : mibEl('span', {textContent: mibEnumLabel(c, val) || '—'});
             tr.append(mibEl('td', {}, cell));
         }
@@ -188,8 +271,8 @@ function mibEnumLabel(f, cur) {
 }
 
 // One control per schema widget. Read-only widgets never get an input.
-function mibControl(f, oid, cur) {
-    const set = (value, revert) => mibSet(f, oid, cur, value, revert);
+function mibControl(f, oid, cur, host) {
+    const set = (value, revert) => mibSet(f, oid, cur, value, revert, host);
     switch (f.widget) {
         case 'toggle': {
             const opts = f.options || [];
@@ -220,8 +303,7 @@ function mibControl(f, oid, cur) {
     }
 }
 
-async function mibSet(f, oid, was, value, revert) {
-    const host = mibHost();
+async function mibSet(f, oid, was, value, revert, host) {
     const say = (v) => (f.options ? mibEnumLabel(f, v) : v) || '—';
     if (!confirm(`Write to switch ${host || '(engine default)'}\n${f.label}  (OID ${oid})\nfrom: ${say(was)}\nto:   ${say(value)}`)) {
         revert();

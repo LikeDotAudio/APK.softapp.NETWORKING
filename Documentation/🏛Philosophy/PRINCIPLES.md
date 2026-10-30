@@ -18,8 +18,7 @@ Paths under `SWITCH/`.
 
 ## Where it does not hold
 
-- **The MIB tab is one switch at a time**: not part of All Switches or global search, and its writes reach no
-  push log — PLUGIN.SNMP keeps no record of who changed what, which the doctrine asks for.
+- **MIB writes reach no push log** — PLUGIN.SNMP keeps no record of who changed what, which the doctrine asks for.
 - **`check_vendor_sets.mjs` is not run by anything**: no workflow or hook calls it.
 - **The root `display.json`** (`"entry": "main.py"`, "NMOS Broadcast") is an old template card; the live
   manifest is `SWITCH/display.json`.

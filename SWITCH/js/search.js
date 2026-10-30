@@ -38,7 +38,7 @@ async function runSearch() {
         // Search neighbors (MAC, IP, hostname, system description)
         const nbRows = neighborData?.lldpRemoteDevice?.rows || [];
         for (const n of nbRows) {
-            const fields = [n.hostMacAddress, n.hostIpAddress, n.hostName, n.systemDescription, n.port, n.portName].map(f => (f || '').toLowerCase());
+            const fields = [n.hostMacAddress, n.hostIpAddress, n.hostName, n.systemDescription, n.port, n.portName].map(f => String(f ?? '').toLowerCase());
             if (fields.some(f => f.includes(query))) {
                 results.push({
                     switchName: sw.name, switchId: sw.id,
@@ -54,7 +54,7 @@ async function runSearch() {
         // Search ports (port number, name, description, profile)
         const psRows = statusData?.switchPortStatus?.rows || [];
         for (const p of psRows) {
-            const fields = [String(p.portNum), p.portStr, p.description, p.profileName, p.profileTemplate].map(f => (f || '').toLowerCase());
+            const fields = [String(p.portNum), p.portStr, p.description, p.profileName, p.profileTemplate].map(f => String(f ?? '').toLowerCase());
             if (fields.some(f => f.includes(query))) {
                 results.push({
                     switchName: sw.name, switchId: sw.id,
@@ -71,7 +71,7 @@ async function runSearch() {
         const nets = vlanData?.networks?.profileList || [];
         for (const n of nets) {
             const vlanId = n.vlans?.[0]?.vlanId;
-            const fields = [String(n.id), n.name, String(vlanId), n.profileType].map(f => (f || '').toLowerCase());
+            const fields = [String(n.id), n.name, String(vlanId), n.profileType].map(f => String(f ?? '').toLowerCase());
             if (fields.some(f => f.includes(query))) {
                 const untagged = n.vlans?.[0]?.ports?.untagged || [];
                 const tagged = n.vlans?.[0]?.ports?.tagged || [];
@@ -124,6 +124,11 @@ async function runSearch() {
         }
     }
 
+    // THE MIB, ON EVERY ROW THE ENGINE CAN ASK — not only the native ones the
+    // loop above is limited to; PLUGIN.SNMP is vendor-neutral (js/tabs/mib.js).
+    const mib = await mibSearch(query);
+    results.push(...mib.results);
+
     // Deduplicate
     const seen = new Set();
     const unique = results.filter(r => {
@@ -133,19 +138,32 @@ async function runSearch() {
         return true;
     });
 
-    renderSearchResults(query, unique, skipped);
+    renderSearchResults(query, unique, skipped, mib.unread);
 }
 
-function renderSearchResults(query, results, skipped) {
+// Written as text: MIB values come off the switch and are not markup.
+function searchText(v) {
+    const d = document.createElement('div');
+    d.textContent = v == null ? '' : String(v);
+    return d.innerHTML;
+}
+
+function renderSearchResults(query, results, skipped, mibUnread = 0) {
     const el = document.getElementById('contentArea');
 
     // A row this page cannot ask is not a row with no matches, and saying
     // "no results" over a bar full of candidates is the same lie the All
     // Switches panel told, only quieter.
-    const note = skipped
-        ? `<p class="muted" style="margin-top:6px;">${skipped} row${skipped === 1 ? '' : 's'} not searched — a candidate or a
-           non-Netgear switch has nothing this page can query.</p>`
+    let note = skipped
+        ? `<p class="muted" style="margin-top:6px;">${skipped} row${skipped === 1 ? '' : 's'} not searched for ports, VLANs or
+           neighbors — a candidate has nothing to query and a non-Netgear switch has no REST API here.
+           The MIB is searched on every switch with a host.</p>`
         : '';
+    note += mibUnread < 0
+        ? '<p class="muted">The MIB was not searched — the switch engine (PLUGIN.SNMP) did not answer.</p>'
+        : mibUnread
+            ? `<p class="muted">${mibUnread} switch${mibUnread === 1 ? '' : 'es'} could not be read over SNMP — the MIB was not searched there.</p>`
+            : '';
 
     if (!results.length) {
         el.innerHTML = `<h3>Search: "${query}"</h3><p class="muted" style="margin-top:10px;">No results found</p>${note}`;
@@ -159,21 +177,24 @@ function renderSearchResults(query, results, skipped) {
 
     for (const r of results) {
         const typeCls = r.type === 'Neighbor' ? 'status-up' : (r.type === 'VLAN' ? '' : '');
-        html += `<tr class="search-result-row" ondblclick="goToResult('${r.switchId}','${r.tab}')">
+        const go = `goToResult('${r.switchId}','${r.tab}'${r.mibSection != null ? `,${Number(r.mibSection)}` : ''})`;
+        const text = r.tab === 'mib' ? searchText : (v) => v;
+        html += `<tr class="search-result-row" ondblclick="${go}">
             <td><strong>${r.switchName}</strong></td>
             <td class="${typeCls}">${r.type}</td>
-            <td>${r.port}</td>
-            <td>${r.detail}</td>
-            <td class="muted">${r.source}</td>
-            <td><button class="edit-btn" onclick="goToResult('${r.switchId}','${r.tab}')">View</button></td>
+            <td>${text(r.port)}</td>
+            <td>${text(r.detail)}</td>
+            <td class="muted">${text(r.source)}</td>
+            <td><button class="edit-btn" onclick="${go}">View</button></td>
         </tr>`;
     }
     html += '</table></div>';
     el.innerHTML = html;
 }
 
-function goToResult(switchId, tab) {
+function goToResult(switchId, tab, section) {
     if (allMode) toggleAllMode();
+    if (tab === 'mib' && section != null) mibSection = section;
     selectSwitch(switchId, document.querySelector(`.switch-toggle[data-id="${switchId}"]`)?.dataset.name || switchId);
     navTo(tab);
 }

@@ -148,7 +148,8 @@ async function loadTab(tab) {
     // THE MIB TAB IS VENDOR-NEUTRAL AND ASKED BEFORE EVERY BRANCH BELOW. It
     // reads through the PLUGIN.SNMP engine, not netgear-cli, so the
     // foreign-vendor panel does not apply to it, and with no switch selected it
-    // reads the engine's own default switch. PLAN-3416.01.
+    // reads the engine's own default switch. In All Switches mode it draws the
+    // chosen section once per switch (loadMib() asks allMode). PLAN-3416.01.
     if (tab === 'mib') { await loadMib(); return; }
 
     if (allMode) {

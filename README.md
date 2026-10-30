@@ -28,9 +28,9 @@ A standalone Git repository mounted at `PODS/POD.THIN/Softapps/HARDWARE_AND_NETW
 | `SWITCH/js/simulator.js` | Answers for an *assumed* switch: deterministic payloads built from the inventory row; documentation-range MACs/IPs only; every payload marked `simulated: true`. |
 | `SWITCH/js/push.js` | The write path: the confirmation modal (old value, new value, simulated warning) and `POST /api/netgear/switches/<id>/set`. |
 | `SWITCH/js/switches.js` | Manage Switches (add / remove), vendor handling (`DESCRIBED_VENDORS = ['netgear', 'trendnet']`). |
-| `SWITCH/js/search.js` | Global search over every native switch — IPs, MACs, VLANs, ports, hostnames. |
+| `SWITCH/js/search.js` | Global search over every native switch — IPs, MACs, VLANs, ports, hostnames — plus MIB settings (label or value) on every switch with a host, via `mibSearch()`. |
 | `SWITCH/js/tabs/*.js`, `SWITCH/js/editors/*.js` | One renderer per view; editors for device, ports and PoE. |
-| `SWITCH/js/tabs/mib.js` | The MIB (SNMP) view: renders the engine's MIB-derived schema; reads by WALK, writes by SET after a confirmation. |
+| `SWITCH/js/tabs/mib.js` | The MIB (SNMP) view: renders the engine's MIB-derived schema; reads by WALK, writes by SET after a confirmation. In All Switches mode it draws the chosen section once per switch, each read and written at its own host. |
 | `SWITCH/config/switches.json` | The tracked inventory a technician edits (three M4350s today). |
 | `SWITCH/config/pushlog.json` | The tracked audit trail of writes, written by the server. |
 | `SWITCH/config/snapshots/` | Untracked: what each switch last answered, written by the server. |
@@ -92,7 +92,7 @@ The principles the code follows, and where it shows them:
 - **Keep going on an error.** A server that does not answer at boot is a console note and the page falls through to the committed inventory; a cross-origin parent is the HTTP leg, not a fault; search skips (and says it skipped) candidates and non-native vendors instead of timing out on them. — `SWITCH/js/boot.js`, `SWITCH/js/bus.js`, `SWITCH/js/search.js`
 - **Names are data, not code.** Toggle names are set with `textContent` and data attributes, never interpolated into handlers. — `SWITCH/js/boot.js`
 - **Where it does not hold:**
-  - The MIB tab shows one switch at a time; it is not part of All Switches or global search, and its writes reach no push log — PLUGIN.SNMP keeps no record of who changed what, which the doctrine requires.
+  - MIB writes reach no push log — PLUGIN.SNMP keeps no record of who changed what, which the doctrine requires.
 
 ## 📚 Wiki
 
