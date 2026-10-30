@@ -94,3 +94,7 @@ The principles the code follows, and where it shows them:
 - **Where it does not hold:**
   - `confirmPush()` awaits the `/set` POST with no `catch`: a network failure leaves the modal open on "Pushing..." with the button disabled, against the Soft Apps rule of no uncaught promise rejections.
   - The MIB tab shows one switch at a time; it is not part of All Switches or global search, and its writes reach no push log — PLUGIN.SNMP keeps no record of who changed what, which the doctrine requires.
+
+<!-- wiki:smoke -->
+**Smoke test** — ✅ PASS 1/1 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+<!-- /wiki:smoke -->
