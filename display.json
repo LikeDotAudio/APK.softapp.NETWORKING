@@ -3,5 +3,6 @@
   "category": "NETWORKING",
   "icon": "\ud83c\udf10",
   "description": "Network Topology & NMOS Broadcast component for APK.audio ecosystem.",
-  "entry": "main.py"
+  "entry": "main.py",
+  "requires": {"plugins": ["netgear"], "services": ["broker"]}
 }
