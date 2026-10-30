@@ -5,7 +5,7 @@
  *
  *   node PODS/POD.THIN/Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch/SWITCH/check_vendor_sets.mjs
  *
- * `VENDORS = ('netgear', 'trendnet')` in `APK:OS/netgear_switches.py` is the
+ * `VENDORS = ('netgear', 'trendnet')` in `PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py` is the
  * closed set the server checks on the way into the inventory, and its own
  * comment says why it is closed: guessing `netgear` for a word nobody
  * recognises is exactly the HTTP-login-at-an-SNMP-switch that field exists to
