@@ -38,8 +38,9 @@ function hasVendorAgent(vendor) {
 // so it is also the branch that agent's retained leaves live on. THE TOPIC IS
 // NOT SPELLED IN THIS FILE: it is declared once in the crate's own config.ini
 // (`topic_publish`), a copy here would be a second opinion about a load-bearing
-// name, and a page with no bus client naming a live topic is exactly what
-// `check.sh bushonesty` reports.
+// name, and a page with no bus client naming a live topic is a lie about the
+// bus (what the retired `check.sh bushonesty` lane reported; nothing checks it
+// now).
 function vendorOf(el) {
     return (el?.dataset?.vendor || el?.vendor || NATIVE_VENDOR).trim().toLowerCase();
 }
