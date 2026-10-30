@@ -12,4 +12,4 @@ Is `NETWORK.Switch` deployed? Written by `.apk.scripts/smoke.py` from the module
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch`
 
-<!-- smoke:sig 4df3bea51964 since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig 8ab488333251 since 2026-10-30 12:51 EDT -->
