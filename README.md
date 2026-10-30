@@ -60,10 +60,10 @@ GET    /api/network/candidates
 ## 🚀 Usage & Integration
 * **Web Portal Entry**: `SWITCH/display.json` → `APK:Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch/SWITCH/index.html`; APK:OS also files it as the Network display (`PODS/POD.THIN/OS/Network/display.json`).
 * **Declared topic**: `APK.audio/Gui/Softapps/Networking/Switch` (manifest only — the page publishes nothing).
-* **Run**: inside the shell (OsApi `:server.py`) for live switches; open `SWITCH/index.html` from any static host or disk to get the assumed, simulated inventory.
+* **Run**: inside the shell (served with the OsApi `server.py`) for live switches; open `SWITCH/index.html` from any static host or disk to get the assumed, simulated inventory.
 * **Auto-refresh**: inside the shell it redraws when the bus says something new (no poll); elsewhere it falls back to a 5-second timer.
 * **Check**: `node SWITCH/check_vendor_sets.mjs` — currently exits 3 (see the note under Philosophy).
-* **After edits**: the page is baked into the web images — see the repository memory notes on `up-stack.sh WEB.Frontend-Assets` / `DATABASE.server.SQL`.
+* **After edits**: Soft Apps are baked into the `WEB.Frontend-Assets` and `DATABASE.server.SQL` images; rebuild both (`up-stack.sh WEB.Frontend-Assets`, `up-stack.sh DATABASE.server.SQL`) for a running bench to see a change.
 * **Remote Repository**: `https://github.com/LikeDotAudio/APK.softapp.NETWORKING.git`
 
 The root `display.json` (`"entry": "main.py"`, "NMOS Broadcast") is an old template card; the live manifest is `SWITCH/display.json`.
