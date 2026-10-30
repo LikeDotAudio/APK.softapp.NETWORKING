@@ -10,7 +10,7 @@
 
 Views: Visualize, Ports, MAC / Neighbors, PoE, LAG, VLANs, Trunks, QoS, MIB (SNMP), Push Log, Manage Switches,
 Switch Status. Inventory: `SWITCH/config/switches.json` (hand-edited); audit trail: `SWITCH/config/pushlog.json`
-(server-written); `SWITCH/config/snapshots/` (untracked).
+(server-written, vendor path) merged in the Push Log tab with PLUGIN.SNMP's `/plugins/snmp/api/pushlog` (MIB path); `SWITCH/config/snapshots/` (untracked).
 
 ## Data flow
 

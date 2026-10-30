@@ -2,68 +2,110 @@
 // MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 // Push Log tab - history of all pushed changes
 
-// THE LOG HAS TWO HALVES AND THEY ARE NEVER MIXED UP.
+// THE LOG HAS THREE SOURCES AND THEY ARE NEVER MIXED UP.
 //
-// `config/pushlog.json` is the record of writes that actually landed on
-// hardware, and it is a tracked file: on a host with no server in front of it
-// the route 404s and the file is still right there, so it is read directly and
-// marked as read rather than answered. The simulated pushes are this session's
-// own, live only in memory, and they are appended with `result: simulated` so
-// no row of this table can be read as a write somebody made to a switch.
+// Two write paths reach a switch, and each keeps its own record of the writes
+// that actually landed on hardware, in the same entry shape:
+//   - the vendor (Netgear/TRENDnet) path, WEB.OsApi `log_push()`, served at
+//     `${API_BASE}/pushlog`. `config/pushlog.json` is that file, tracked: on a
+//     host with no server in front of it the route 404s and the file is still
+//     right there, so it is read directly and marked as read, not answered.
+//   - the MIB path, PLUGIN.SNMP `confirmed_write()`, served at
+//     `${SNMP_BASE}api/pushlog` (`{"entries":[…]}`, plus `read_back` and `via`).
+//     It has no file fallback: its log lives in the engine's state volume, so an
+//     unreachable engine is said to be unreachable, never drawn as "no writes".
+// The two are merged by timestamp and every row names which path made it.
+// The simulated pushes are this session's own, live only in memory, appended
+// with `result: simulated` so no row can be read as a write made to a switch.
 async function loadPushLog() {
     const el = document.getElementById('contentArea');
     el.innerHTML = '<p class="loading">Loading push log...</p>';
 
-    let data = null;
-    let served = true;
-    try {
-        const resp = await fetch(`${API_BASE}/pushlog`);
-        if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
-        data = await resp.json();
-    } catch (err) {
-        served = false;
-        try {
-            const resp = await fetch(ASSUMED_PUSHLOG);
-            if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
-            data = await resp.json();
-        } catch (second) {
-            data = {entries: []};
-        }
-    }
-
-    const entries = (data.entries || []).concat(simulatedPushes);
-    el.innerHTML = renderPushLog({entries: entries}, served, simulatedPushes.length);
+    const [vendor, mib] = await Promise.all([loadVendorPushLog(), loadMibPushLog()]);
+    el.innerHTML = renderPushLog(vendor, mib, simulatedPushes);
 }
 
-function renderPushLog(data, served, simulatedCount) {
-    const entries = data.entries || [];
-    const note = served === false
-        ? `<p class="muted">Read from <code>${ASSUMED_PUSHLOG}</code> as a file — no server answered
-           <code>${API_BASE}/pushlog</code>. These are writes that landed on hardware; they are
-           history, not a live tail.</p>`
+async function fetchEntries(url) {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
+    const data = await resp.json();
+    return Array.isArray(data.entries) ? data.entries : [];
+}
+
+// {entries, served}: served=false means read from the tracked file.
+async function loadVendorPushLog() {
+    try {
+        return {entries: await fetchEntries(`${API_BASE}/pushlog`), served: true};
+    } catch (err) {
+        try {
+            return {entries: await fetchEntries(ASSUMED_PUSHLOG), served: false};
+        } catch (second) {
+            return {entries: [], served: false};
+        }
+    }
+}
+
+// {entries, error}: error is set when the engine did not answer.
+async function loadMibPushLog() {
+    try {
+        return {entries: await fetchEntries(SNMP_BASE + 'api/pushlog'), error: null};
+    } catch (err) {
+        return {entries: [], error: err.message || String(err)};
+    }
+}
+
+function pushLogEsc(v) {
+    return String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+}
+
+function renderPushLog(vendor, mib, simulated) {
+    const tag = (src) => (e) => Object.assign({}, e, {_source: src});
+    const landed = vendor.entries.map(tag('vendor')).concat(mib.entries.map(tag('mib')))
+        // Parsed, not string-compared: OsApi writes a naive local isoformat and
+        // the engine a UTC `…Z`, so the strings do not order the same instants.
+        .sort((a, b) => (Date.parse(a.timestamp) || 0) - (Date.parse(b.timestamp) || 0));
+    const entries = landed.concat(simulated.map(tag('simulated')));
+
+    const vendorNote = vendor.served === false
+        ? `<p class="muted">Vendor writes read from <code>${ASSUMED_PUSHLOG}</code> as a file — no server
+           answered <code>${API_BASE}/pushlog</code>. These are writes that landed on hardware; they
+           are history, not a live tail.</p>`
         : '';
-    const simNote = simulatedCount
-        ? `<p class="muted"><b>${simulatedCount}</b> of these are this session's simulated pushes,
+    const mibNote = mib.error
+        ? `<p class="muted">MIB writes not shown — the switch engine did not answer
+           <code>${SNMP_BASE}api/pushlog</code> (${pushLogEsc(mib.error)}). Its log is kept by the
+           engine; this is not "no MIB writes".</p>`
+        : '';
+    const simNote = simulated.length
+        ? `<p class="muted"><b>${simulated.length}</b> of these are this session's simulated pushes,
            marked <code>simulated</code>. They live in this tab and nowhere else.</p>`
         : '';
-    if (!entries.length) return '<h3>Push Log</h3>' + note + '<p class="muted">No pushes recorded yet</p>';
+    const notes = vendorNote + mibNote + simNote;
+    if (!entries.length) return '<h3>Push Log</h3>' + notes + '<p class="muted">No pushes recorded yet</p>';
 
     const plt = tableToolbar('PushLog');
-    let html = `<h3>Push Log (${entries.length} entries)</h3>` + note + simNote + plt.html + `<div class="table-scroll"><table id="${plt.id}">`;
-    html += '<tr><th>Time</th><th>Switch</th><th>Endpoint</th><th>Old Value</th><th>New Value</th><th>Result</th></tr>';
+    let html = `<h3>Push Log (${entries.length} entries)</h3>` + notes + plt.html + `<div class="table-scroll"><table id="${plt.id}">`;
+    html += '<tr><th>Time</th><th>Path</th><th>Switch</th><th>Endpoint</th><th>Old Value</th><th>New Value</th><th>Read Back</th><th>Result</th></tr>';
 
+    const pre = (v, color) => `<pre style="font-size:11px;color:${color};max-width:200px;overflow:auto;margin:0;">${pushLogEsc(JSON.stringify(v, null, 1) ?? '')}</pre>`;
     const sorted = [...entries].reverse();
     for (const e of sorted) {
         const time = new Date(e.timestamp).toLocaleString();
         const resCls = e.result === 'success' ? 'status-up'
             : (e.result === 'simulated' ? 'muted' : 'status-down');
+        const path = e._source === 'mib' ? `MIB (SNMP${e.via ? ', ' + pushLogEsc(e.via) : ''})`
+            : (e._source === 'simulated' ? 'simulated' : 'vendor');
+        const sw = e.switch_id == null || e.switch_id === ''
+            ? pushLogEsc(e.switch_host) : `${pushLogEsc(e.switch_host)} (${pushLogEsc(e.switch_id)})`;
         html += `<tr>
             <td>${time}</td>
-            <td>${e.switch_host} (${e.switch_id})</td>
-            <td style="font-family:monospace;font-size:11px;">${e.endpoint}</td>
-            <td><pre style="font-size:11px;color:#888;max-width:200px;overflow:auto;margin:0;">${JSON.stringify(e.old_value, null, 1)}</pre></td>
-            <td><pre style="font-size:11px;color:#7fdbca;max-width:200px;overflow:auto;margin:0;">${JSON.stringify(e.new_value, null, 1)}</pre></td>
-            <td class="${resCls}">${e.result}</td>
+            <td>${path}</td>
+            <td>${sw}</td>
+            <td style="font-family:monospace;font-size:11px;">${pushLogEsc(e.endpoint)}</td>
+            <td>${pre(e.old_value, '#888')}</td>
+            <td>${pre(e.new_value, '#7fdbca')}</td>
+            <td>${e.read_back === undefined ? '' : pre(e.read_back, '#7fdbca')}</td>
+            <td class="${resCls}">${pushLogEsc(e.result)}</td>
         </tr>`;
     }
     html += '</table></div>';

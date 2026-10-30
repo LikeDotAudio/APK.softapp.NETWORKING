@@ -32,7 +32,7 @@ A standalone Git repository mounted at `PODS/POD.THIN/Softapps/HARDWARE_AND_NETW
 | `SWITCH/js/tabs/*.js`, `SWITCH/js/editors/*.js` | One renderer per view; editors for device, ports and PoE. |
 | `SWITCH/js/tabs/mib.js` | The MIB (SNMP) view: renders the engine's MIB-derived schema; reads by WALK, writes by SET after a confirmation. In All Switches mode it draws the chosen section once per switch, each read and written at its own host. |
 | `SWITCH/config/switches.json` | The tracked inventory a technician edits (three M4350s today). |
-| `SWITCH/config/pushlog.json` | The tracked audit trail of writes, written by the server. |
+| `SWITCH/config/pushlog.json` | The tracked audit trail of vendor-path writes, written by the server. MIB writes are logged by PLUGIN.SNMP and read from `/plugins/snmp/api/pushlog`. |
 | `SWITCH/config/snapshots/` | Untracked: what each switch last answered, written by the server. |
 | `SWITCH/check_vendor_sets.mjs` | Checks that `VENDORS` in `netgear_switches.py` and `DESCRIBED_VENDORS` in `switches.js` agree (exit 0 / 1 / 3). |
 
@@ -87,12 +87,10 @@ The principles the code follows, and where it shows them:
 - **One switch UI; the plugin is the engine.** PLUGIN.SNMP keeps the MIB→schema engine, the live SNMP gateway and the API, and serves no page; this softapp is the only switch UI (owner decision 2026-10-30, PLAN-3416.01). The MIB tab renders whatever schema the engine returns and names no vendor, field or OID itself. — `SWITCH/js/tabs/mib.js`, `SNMP_BASE` in `SWITCH/js/state.js`
 - **The window is never empty, and never lies about why.** Live → assumed → candidates; an empty list and an unreachable server are different sentences. — `SWITCH/js/boot.js`
 - **A simulation is never mistaken for hardware.** Assumed switches are dashed, bannered and marked `simulated: true`; invented MACs and IPs come only from documentation ranges (RFC 7042, RFC 5737); identity comes from the inventory row, never invented. A live switch that is down stays an error. — `SWITCH/js/simulator.js`, `SWITCH/js/api.js`
-- **A frame may not write to hardware.** Every Netgear write goes through a page-level modal, and a failed POST closes it with the error rather than leaving it on "Pushing..." that shows the old and new value and says *before* confirming when nothing will leave the browser; the server confirms and logs it to the push log. A MIB write asks for confirmation with the old and new value, the OID and the switch, shows the value the engine read back, and puts the control back on cancel or failure (`mibSet()` in `SWITCH/js/tabs/mib.js`). This is the path the doctrine `🏛Philosophy/Doctrine/readme.A frame may not write to hardware.md` cites. — `SWITCH/js/push.js`
+- **A frame may not write to hardware.** Every Netgear write goes through a page-level modal, and a failed POST closes it with the error rather than leaving it on "Pushing..." that shows the old and new value and says *before* confirming when nothing will leave the browser; the server confirms and logs it to the push log. A MIB write asks for confirmation with the old and new value, the OID and the switch, shows the value the engine read back, and puts the control back on cancel or failure (`mibSet()` in `SWITCH/js/tabs/mib.js`); PLUGIN.SNMP logs every MIB write, and the Push Log tab merges its `/plugins/snmp/api/pushlog` with the vendor log, each row naming its path (`SWITCH/js/tabs/pushlog.js`). This is the path the doctrine `🏛Philosophy/Doctrine/readme.A frame may not write to hardware.md` cites. — `SWITCH/js/push.js`
 - **Ask the bus before the switch; one bus connection.** Retained agent leaves answer reads without a login; the page reads the shell's store rather than opening a second MQTT client, and every access to the parent is guarded. — `SWITCH/js/bus.js`, `SWITCH/js/api.js`
 - **Keep going on an error.** A server that does not answer at boot is a console note and the page falls through to the committed inventory; a cross-origin parent is the HTTP leg, not a fault; search skips (and says it skipped) candidates and non-native vendors instead of timing out on them. — `SWITCH/js/boot.js`, `SWITCH/js/bus.js`, `SWITCH/js/search.js`
 - **Names are data, not code.** Toggle names are set with `textContent` and data attributes, never interpolated into handlers. — `SWITCH/js/boot.js`
-- **Where it does not hold:**
-  - MIB writes reach no push log — PLUGIN.SNMP keeps no record of who changed what, which the doctrine requires.
 
 ## 📚 Wiki
 

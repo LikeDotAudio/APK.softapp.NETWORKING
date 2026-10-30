@@ -17,8 +17,10 @@
 // A WRITE IS CONFIRMED FIRST, WITH ITS DIFF. A change to a control shows the old
 // and new value and asks before it leaves the browser (the page-level half of
 // the doctrine "A frame may not write to hardware"). The engine reads the value
-// back after the SET and that read-back is shown. NOT YET IN THE PUSH LOG: the
-// engine keeps no record of who changed what; that is the open half.
+// back after the SET and that read-back is shown. THE ENGINE LOGS IT: every
+// write (failed ones too) is appended to PLUGIN.SNMP's push log, served at
+// `api/pushlog`, and the Push Log tab (js/tabs/pushlog.js) merges it with the
+// vendor path's log, each row naming the path that made it.
 //
 // THE HOST. The selected switch's host when a switch is selected; otherwise the
 // engine's own default (api/config). The host box overrides both for this view.
