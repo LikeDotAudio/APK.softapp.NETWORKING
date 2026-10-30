@@ -74,7 +74,7 @@ POST   /plugins/snmp/api/set   {oid, widget, value, host}
 * **Run**: inside the shell (served with the OsApi `server.py`) for live switches; open `SWITCH/index.html` from any static host or disk to get the assumed, simulated inventory.
 * **Auto-refresh**: inside the shell it redraws when the bus says something new (no poll); elsewhere it falls back to a 5-second timer.
 * **Check**: `node SWITCH/check_vendor_sets.mjs` — exits 0 when the page and server vendor sets agree.
-* **After edits**: Soft Apps are baked into the `WEB.Frontend-Assets` and `DATABASE.server.SQL` images; rebuild both (`up-stack.sh WEB.Frontend-Assets`, `up-stack.sh DATABASE.server.SQL`) for a running bench to see a change.
+* **After edits**: Soft Apps are baked into the `WEB.Frontend-Assets` (web-static) image; Storage-Portal (`:8080`) proxies `/APK:Softapps/` to it (PLAN-3421.01). Rebuild with `up-stack.sh WEB.Frontend-Assets` for a running bench to see a change.
 * **Remote Repository**: `https://github.com/LikeDotAudio/APK.softapp.NETWORKING.git`
 
 The root `display.json` (`"entry": "main.py"`, "NMOS Broadcast") is an old template card; the live manifest is `SWITCH/display.json`.
@@ -87,13 +87,16 @@ The principles the code follows, and where it shows them:
 - **One switch UI; the plugin is the engine.** PLUGIN.SNMP keeps the MIB→schema engine, the live SNMP gateway and the API, and serves no page; this softapp is the only switch UI (owner decision 2026-10-30, PLAN-3416.01). The MIB tab renders whatever schema the engine returns and names no vendor, field or OID itself. — `SWITCH/js/tabs/mib.js`, `SNMP_BASE` in `SWITCH/js/state.js`
 - **The window is never empty, and never lies about why.** Live → assumed → candidates; an empty list and an unreachable server are different sentences. — `SWITCH/js/boot.js`
 - **A simulation is never mistaken for hardware.** Assumed switches are dashed, bannered and marked `simulated: true`; invented MACs and IPs come only from documentation ranges (RFC 7042, RFC 5737); identity comes from the inventory row, never invented. A live switch that is down stays an error. — `SWITCH/js/simulator.js`, `SWITCH/js/api.js`
-- **A frame may not write to hardware.** Every Netgear write goes through a page-level modal that shows the old and new value and says *before* confirming when nothing will leave the browser; the server confirms and logs it to the push log. A MIB write asks for confirmation with the old and new value, the OID and the switch, shows the value the engine read back, and puts the control back on cancel or failure (`mibSet()` in `SWITCH/js/tabs/mib.js`). This is the path the doctrine `🏛Philosophy/Doctrine/readme.A frame may not write to hardware.md` cites. — `SWITCH/js/push.js`
+- **A frame may not write to hardware.** Every Netgear write goes through a page-level modal, and a failed POST closes it with the error rather than leaving it on "Pushing..." that shows the old and new value and says *before* confirming when nothing will leave the browser; the server confirms and logs it to the push log. A MIB write asks for confirmation with the old and new value, the OID and the switch, shows the value the engine read back, and puts the control back on cancel or failure (`mibSet()` in `SWITCH/js/tabs/mib.js`). This is the path the doctrine `🏛Philosophy/Doctrine/readme.A frame may not write to hardware.md` cites. — `SWITCH/js/push.js`
 - **Ask the bus before the switch; one bus connection.** Retained agent leaves answer reads without a login; the page reads the shell's store rather than opening a second MQTT client, and every access to the parent is guarded. — `SWITCH/js/bus.js`, `SWITCH/js/api.js`
 - **Keep going on an error.** A server that does not answer at boot is a console note and the page falls through to the committed inventory; a cross-origin parent is the HTTP leg, not a fault; search skips (and says it skipped) candidates and non-native vendors instead of timing out on them. — `SWITCH/js/boot.js`, `SWITCH/js/bus.js`, `SWITCH/js/search.js`
 - **Names are data, not code.** Toggle names are set with `textContent` and data attributes, never interpolated into handlers. — `SWITCH/js/boot.js`
 - **Where it does not hold:**
-  - `confirmPush()` awaits the `/set` POST with no `catch`: a network failure leaves the modal open on "Pushing..." with the button disabled, against the Soft Apps rule of no uncaught promise rejections.
   - The MIB tab shows one switch at a time; it is not part of All Switches or global search, and its writes reach no push log — PLUGIN.SNMP keeps no record of who changed what, which the doctrine requires.
+
+## 📚 Wiki
+
+The depth is in [Documentation/README.md](Documentation/README.md): [principles](Documentation/%F0%9F%8F%9BPhilosophy/PRINCIPLES.md), [architecture](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/ARCHITECTURE.md), [delivery](Documentation/%F0%9F%8C%8DPublishing/DELIVERY.md).
 
 <!-- wiki:smoke -->
 **Smoke test** — ✅ PASS 1/1 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
