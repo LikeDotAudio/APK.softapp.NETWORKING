@@ -34,13 +34,12 @@
     <title>Network — Interfaces and their far ends</title>
     <link rel="stylesheet" href="css/styles.css">
     <!--
-        SheetJS is the .xlsx writer, and it is OPTIONAL. It is the one thing on
-        this page that comes off the internet, and this OS runs on benches that
-        have no route off the site. tables.js checks for it and falls back to
-        CSV, so a bench with no route gets a working Export button rather than a
-        broken one.
+        SheetJS is the .xlsx writer, and it is OPTIONAL. It is VENDORED beside
+        this page (vendor/sheetjs/, version + sha256 in its upstream.json) since
+        the 2026-10-30 audit, because this OS runs on benches that have no route
+        off the site. tables.js still checks for it and falls back to CSV.
     -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="vendor/sheetjs/xlsx.full.min.js"></script>
 </head>
 <body>
     <!-- Top bar with switch toggles -->

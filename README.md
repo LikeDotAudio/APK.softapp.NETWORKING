@@ -19,7 +19,7 @@ A standalone Git repository mounted at `PODS/POD.THIN/Softapps/HARDWARE_AND_NETW
 
 | Path | What it is |
 |---|---|
-| `SWITCH/index.html` | The page: switch toggles, the nav, the push-confirmation modal. Loads SheetJS from `cdn.sheetjs.com` for `.xlsx` export. |
+| `SWITCH/index.html` | The page: switch toggles, the nav, the push-confirmation modal. Loads the vendored SheetJS (`vendor/sheetjs/`) for `.xlsx` export. |
 | `SWITCH/display.json` | The launcher manifest (`id: Networking_Switch`, `app: APK:Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch/SWITCH/index.html`). |
 | `SWITCH/js/state.js` | Shared state, `API_BASE = '/api/netgear'`, `SNMP_BASE = '/plugins/snmp/'` (PLUGIN.SNMP engine), the assumed-inventory paths, Refresh / Auto-refresh. |
 | `SWITCH/js/boot.js` | Builds the switch toggles: live inventory → assumed inventory → candidates (below). |
@@ -27,14 +27,15 @@ A standalone Git repository mounted at `PODS/POD.THIN/Softapps/HARDWARE_AND_NETW
 | `SWITCH/js/bus.js` | Reads the retained `apkaudio-netgear` leaves through the parent shell (`window.parent.OS.switchBusRead`); speaks no MQTT itself. |
 | `SWITCH/js/simulator.js` | Answers for an *assumed* switch: deterministic payloads built from the inventory row; documentation-range MACs/IPs only; every payload marked `simulated: true`. |
 | `SWITCH/js/push.js` | The write path: the confirmation modal (old value, new value, simulated warning) and `POST /api/netgear/switches/<id>/set`. |
-| `SWITCH/js/switches.js` | Manage Switches (add / remove), vendor handling (`DESCRIBED_VENDORS = ['netgear', 'trendnet']`). |
+| `SWITCH/js/switches.js` | Manage Switches (add / remove), vendor handling (the server's `vendors` when `/api/netgear/switches` sends it, else `FALLBACK_VENDORS`). |
 | `SWITCH/js/search.js` | Global search over every native switch — IPs, MACs, VLANs, ports, hostnames — plus MIB settings (label or value) on every switch with a host, via `mibSearch()`. |
 | `SWITCH/js/tabs/*.js`, `SWITCH/js/editors/*.js` | One renderer per view; editors for device, ports and PoE. |
 | `SWITCH/js/tabs/mib.js` | The MIB (SNMP) view: renders the engine's MIB-derived schema; reads by WALK, writes by SET after a confirmation. In All Switches mode it draws the chosen section once per switch, each read and written at its own host. |
 | `SWITCH/config/switches.json` | The tracked inventory a technician edits (three M4350s today). |
 | `SWITCH/config/pushlog.json` | The tracked audit trail of vendor-path writes, written by the server. MIB writes are logged by PLUGIN.SNMP and read from `/plugins/snmp/api/pushlog`. |
 | `SWITCH/config/snapshots/` | Untracked: what each switch last answered, written by the server. |
-| `SWITCH/check_vendor_sets.mjs` | Checks that `VENDORS` in `netgear_switches.py` and `DESCRIBED_VENDORS` in `switches.js` agree (exit 0 / 1 / 3). |
+| `SWITCH/test/` | `node --test SWITCH/test/*.test.js`: contract tests on recorded `/api/netgear/*` and `/plugins/snmp/*` responses (`fixtures/`), `apiCall` routing (simulator / bus / HTTP), `simulatedRead`, the shell-bus version guard, the vendored SheetJS pin. |
+| `SWITCH/vendor/sheetjs/` | SheetJS CE 0.20.3, vendored (sha256 in `upstream.json`) so `.xlsx` export works offline. |
 
 ### The views
 Visualize (port map, VLAN colours from the sorted set), Ports, MAC / Neighbors, PoE, LAG, VLANs, Trunks, QoS, MIB (SNMP), Push Log, Manage Switches, Switch Status.
@@ -73,11 +74,11 @@ POST   /plugins/snmp/api/set   {oid, widget, value, host}
 * **Declared topic**: `APK.audio/Gui/Softapps/Networking/Switch` (manifest only — the page publishes nothing).
 * **Run**: inside the shell (served with the OsApi `server.py`) for live switches; open `SWITCH/index.html` from any static host or disk to get the assumed, simulated inventory.
 * **Auto-refresh**: inside the shell it redraws when the bus says something new (no poll); elsewhere it falls back to a 5-second timer.
-* **Check**: `node SWITCH/check_vendor_sets.mjs` — exits 0 when the page and server vendor sets agree.
+* **Tests**: `node --test SWITCH/test/*.test.js` (11). Contracts: [Documentation/CONTRACTS.md](Documentation/CONTRACTS.md).
 * **After edits**: Soft Apps are baked into the `WEB.Frontend-Assets` (web-static) image; Storage-Portal (`:8080`) proxies `/APK:Softapps/` to it (PLAN-3421.01). Rebuild with `up-stack.sh WEB.Frontend-Assets` for a running bench to see a change.
 * **Remote Repository**: `https://github.com/LikeDotAudio/APK.softapp.NETWORKING.git`
 
-The root `display.json` (`"entry": "main.py"`, "NMOS Broadcast") is an old template card; the live manifest is `SWITCH/display.json`.
+The only manifest is `SWITCH/display.json` (the stale root template card was removed 2026-10-30).
 
 ---
 

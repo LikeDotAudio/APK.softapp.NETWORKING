@@ -6,7 +6,7 @@
   display (`PODS/POD.THIN/OS/Network/display.json` frames the same `app`). Live switches need the OsApi server.
 - **Anywhere else** (Storage-Portal `:8080`, a static host, `file://`): open `SWITCH/index.html`; with no
   `/api/netgear/` the page draws the committed inventory as *assumed* switches answered by the simulator.
-- **Check**: `node SWITCH/check_vendor_sets.mjs` → exit 0 agree · 1 drift · 3 a source not found.
+- **Tests**: `node --test SWITCH/test/*.test.js` — contracts on recorded responses, routing, simulator, shell-bus version ([CONTRACTS.md](../CONTRACTS.md)).
 
 Views: Visualize, Ports, MAC / Neighbors, PoE, LAG, VLANs, Trunks, QoS, MIB (SNMP), Push Log, Manage Switches,
 Switch Status. Inventory: `SWITCH/config/switches.json` (hand-edited); audit trail: `SWITCH/config/pushlog.json`
@@ -51,4 +51,5 @@ Server side: `PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py` (routes, `VENDORS
 | `js/switches.js` | Add / remove switches, vendor handling |
 | `js/search.js` | Search across every native switch, plus MIB settings on every switch with a host (`mibSearch()` in `tabs/mib.js`) |
 | `js/tabs/*.js`, `js/editors/*.js` | One renderer per view; device / ports / PoE editors |
-| `check_vendor_sets.mjs` | Page ↔ server vendor-set check |
+| `test/` | `harness.js` (the page's scripts in a vm), `api.test.js`, `contract.test.js`, `fixtures/` (recorded responses) |
+| `vendor/sheetjs/` | SheetJS CE 0.20.3, vendored |

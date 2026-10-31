@@ -2,12 +2,12 @@
 
 ## Build
 
-None. Vanilla JS loaded by `SWITCH/index.html`; SheetJS comes from `cdn.sheetjs.com` at runtime.
+None. Vanilla JS loaded by `SWITCH/index.html`; SheetJS is vendored at `SWITCH/vendor/sheetjs/`.
 
 ## Test
 
-- `node SWITCH/check_vendor_sets.mjs` — exit 0 when `DESCRIBED_VENDORS` (`js/switches.js`) equals `VENDORS`
-  (`PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py`). Run by hand.
+- `node --test SWITCH/test/*.test.js` — 11 tests: contracts on recorded responses (`SWITCH/test/fixtures/`),
+  `apiCall` routing, `simulatedRead`, the shell-bus version guard, the SheetJS pin. Run by hand (no CI by house rule).
 - The monorepo smoke run ([SMOKE.md](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)).
 
 ## Ship
@@ -27,5 +27,24 @@ None. Vanilla JS loaded by `SWITCH/index.html`; SheetJS comes from `cdn.sheetjs.
 
 ## Not automated
 
-- `check_vendor_sets.mjs` runs in no CI or hook.
+- The tests run in no CI or hook (house rule: by hand).
 - `config/switches.json` is edited by hand; the image carries whatever is committed.
+
+## Delivered from the 2026-10-30 audit
+
+- **Contract tests on recorded responses** — `SWITCH/test/` (`node --test SWITCH/test/*.test.js`, 11 pass):
+  `/api/netgear/switches|pushlog`, `/api/network/candidates` and `/plugins/snmp/api/schema|config|pushlog|walk`
+  recorded off Portal-OsApi and Plugin-SNMP on 2026-10-30 (`fixtures/SOURCES.json`), asserting the fields the tabs
+  read (every schema widget is one `mibControl()` renders); `apiCall` routing (simulator / bus / HTTP POST
+  route), `simulatedRead` for all eight reads and its refusal. The switch UI the OS frames as the Network display.
+- **Vendor list from the server; OsApi's source no longer read** — `check_vendor_sets.mjs` deleted;
+  `boot.js` adopts `vendors` from `GET /api/netgear/switches` (`adoptServerVendors`), `FALLBACK_VENDORS` answers only
+  the server-less modes and is held to the contract fixture by `contract.test.js`. The server half (`vendors` in
+  the response) is handed to WEB.OsApi.
+- **Shell bus API documented and versioned** — `Documentation/CONTRACTS.md` "OS.switchBus — the shell store, v1";
+  `js/bus.js` reads the shell only when it declares v1 (or nothing, the pre-field v1) and both functions exist.
+  Tested. The shell half (`OS.switchBusVersion = 1`) is handed to the OS (root repo).
+- **Stale root `display.json` removed** — the walker recurses to `SWITCH/display.json` either way (no entry at the
+  root), so the Launch Pad is unchanged.
+- **SheetJS vendored** — `SWITCH/vendor/sheetjs/xlsx.full.min.js` 0.20.3 + LICENSE + `upstream.json` (sha256, held
+  by a test); `index.html` loads no script off the internet.

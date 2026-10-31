@@ -1,0 +1,1640 @@
+{
+  "module": "TEG-240WS-C1-MIB",
+  "rootName": "teg-240wsc1",
+  "rootOid": "1.3.6.1.4.1.28866.2.11",
+  "sections": [
+    {
+      "id": "comm",
+      "title": "Comm",
+      "oid": "1.3.6.1.4.1.28866.2.11.1",
+      "fields": [],
+      "grids": [
+        {
+          "name": "commSetTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.1.1",
+          "title": "Comm Set Table",
+          "help": "A list of SNMP Set Community Entries.",
+          "columns": [
+            {
+              "name": "commSetIndex",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.1.1.1",
+              "label": "Comm Set Index",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "An index that uniquely identifies an entry in the Community Table. Eight entries are currently supported."
+            },
+            {
+              "name": "commSetName",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.1.1.2",
+              "label": "Comm Set Name",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "The name of this SNMP Set Community Entry."
+            },
+            {
+              "name": "commSetStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.1.1.3",
+              "label": "Comm Set Status",
+              "widget": "select",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "active",
+                  "value": 1
+                },
+                {
+                  "label": "notInService",
+                  "value": 2
+                },
+                {
+                  "label": "notReady",
+                  "value": 3
+                },
+                {
+                  "label": "createAndGo",
+                  "value": 4
+                },
+                {
+                  "label": "createAndWait",
+                  "value": 5
+                },
+                {
+                  "label": "destroy",
+                  "value": 6
+                }
+              ],
+              "help": "The RowStatus for the Set Community entry."
+            }
+          ]
+        },
+        {
+          "name": "commGetTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.1.2",
+          "title": "Comm Get Table",
+          "help": "A list of SNMP Get Community Entries.",
+          "columns": [
+            {
+              "name": "commGetIndex",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.2.1.1",
+              "label": "Comm Get Index",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "An index that uniquely identifies an entry in the Community Table. Eight entries are currently supported."
+            },
+            {
+              "name": "commGetName",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.2.1.2",
+              "label": "Comm Get Name",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "The name of this SNMP Get Community Entry."
+            },
+            {
+              "name": "commGetStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.2.1.3",
+              "label": "Comm Get Status",
+              "widget": "select",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "active",
+                  "value": 1
+                },
+                {
+                  "label": "notInService",
+                  "value": 2
+                },
+                {
+                  "label": "notReady",
+                  "value": 3
+                },
+                {
+                  "label": "createAndGo",
+                  "value": 4
+                },
+                {
+                  "label": "createAndWait",
+                  "value": 5
+                },
+                {
+                  "label": "destroy",
+                  "value": 6
+                }
+              ],
+              "help": "The RowStatus for the Get Community entry."
+            }
+          ]
+        },
+        {
+          "name": "commTrapTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.1.3",
+          "title": "Comm Trap Table",
+          "help": "A list of SNMP Trap Community Entries.",
+          "columns": [
+            {
+              "name": "commTrapIndex",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.1",
+              "label": "Comm Trap Index",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "An index that uniquely identifies an entry in the Community Table. Eight entries are currently supported."
+            },
+            {
+              "name": "commTrapName",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.2",
+              "label": "Comm Trap Name",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "The name of this SNMP Trap Community Entry."
+            },
+            {
+              "name": "commTrapIpAddress",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.3",
+              "label": "Comm Trap Ip Address",
+              "widget": "ip",
+              "access": "read-write",
+              "writable": true,
+              "help": "The IP Address of this SNMP Trap Community Entry."
+            },
+            {
+              "name": "commTrapSNMPBootup",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.5",
+              "label": "Comm Trap SNMPBootup",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "Bootup trap"
+            },
+            {
+              "name": "commTrapSNMPTPLinkUpDown",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.6",
+              "label": "Comm Trap SNMPTPLink Up Down",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "Twisted Pair link up / link down trap."
+            },
+            {
+              "name": "commTrapSNMPFiberLinkUpDown",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.7",
+              "label": "Comm Trap SNMPFiber Link Up Down",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "Fiber link up / link down trap."
+            },
+            {
+              "name": "commTrapTrapAbnormalTPRXError",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.9",
+              "label": "Comm Trap Trap Abnormal TPRXError",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "Twisted Pair abnormal receive error trap."
+            },
+            {
+              "name": "commTrapTrapAbnormalTPTXError",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.10",
+              "label": "Comm Trap Trap Abnormal TPTXError",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "Twisted Pair abnormal transmit error trap."
+            },
+            {
+              "name": "commTrapTrapAbnormalFiberRXError",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.11",
+              "label": "Comm Trap Trap Abnormal Fiber RXError",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "Fiber abnormal receive error trap."
+            },
+            {
+              "name": "commTrapTrapAbnormalFiberTXError",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.12",
+              "label": "Comm Trap Trap Abnormal Fiber TXError",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "Fiber abnormal transmit error trap."
+            },
+            {
+              "name": "commTrapStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.1.3.1.13",
+              "label": "Comm Trap Status",
+              "widget": "select",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "active",
+                  "value": 1
+                },
+                {
+                  "label": "notInService",
+                  "value": 2
+                },
+                {
+                  "label": "notReady",
+                  "value": 3
+                },
+                {
+                  "label": "createAndGo",
+                  "value": 4
+                },
+                {
+                  "label": "createAndWait",
+                  "value": 5
+                },
+                {
+                  "label": "destroy",
+                  "value": 6
+                }
+              ],
+              "help": "The RowStatus for the Trap Community entry."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "misc",
+      "title": "Misc",
+      "oid": "1.3.6.1.4.1.28866.2.11.3",
+      "fields": [
+        {
+          "name": "miscReset",
+          "oid": "1.3.6.1.4.1.28866.2.11.3.2",
+          "label": "Misc Reset",
+          "widget": "select",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "reset",
+              "value": 1
+            },
+            {
+              "label": "noop",
+              "value": 2
+            }
+          ],
+          "help": "Physically resets the unit - use with care. A (1) resets the unit, a (2) does nothing."
+        },
+        {
+          "name": "miscStatisticsReset",
+          "oid": "1.3.6.1.4.1.28866.2.11.3.3",
+          "label": "Misc Statistics Reset",
+          "widget": "select",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "reset",
+              "value": 1
+            },
+            {
+              "label": "noop",
+              "value": 2
+            }
+          ],
+          "help": "Resets the units statistics. A (1) resets the unit, a (2) does nothing."
+        }
+      ],
+      "grids": []
+    },
+    {
+      "id": "span",
+      "title": "Spanning Tree",
+      "oid": "1.3.6.1.4.1.28866.2.11.4",
+      "fields": [
+        {
+          "name": "spanOnOff",
+          "oid": "1.3.6.1.4.1.28866.2.11.4.1",
+          "label": "Span On Off",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "Enable/Disable Spanning Tree. A (1) enables, a (2) disables."
+        }
+      ],
+      "grids": []
+    },
+    {
+      "id": "config",
+      "title": "Config",
+      "oid": "1.3.6.1.4.1.28866.2.11.11",
+      "fields": [
+        {
+          "name": "configVerSwPrimary",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.1",
+          "label": "Config Ver Sw Primary",
+          "widget": "text-ro",
+          "access": "read-only",
+          "writable": false,
+          "help": "The software image version string."
+        },
+        {
+          "name": "configVerHwChipSet",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.2",
+          "label": "Config Ver Hw Chip Set",
+          "widget": "text-ro",
+          "access": "read-only",
+          "writable": false,
+          "help": "The hardware chipset version string."
+        },
+        {
+          "name": "configVLANMode",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.7",
+          "label": "Config VLANMode",
+          "widget": "select",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "modeTagBased",
+              "value": 1
+            }
+          ],
+          "help": "Determines the VLAN mode."
+        },
+        {
+          "name": "configSNMPEnable",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.9",
+          "label": "Config SNMPEnable",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "Enable/Disable SNMP function. A (1) enables, a (2) disables."
+        },
+        {
+          "name": "configIpAssignmentMode",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.12",
+          "label": "Config Ip Assignment Mode",
+          "widget": "select",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "manual",
+              "value": 1
+            },
+            {
+              "label": "dhcp",
+              "value": 2
+            },
+            {
+              "label": "other",
+              "value": 3
+            }
+          ],
+          "help": "Indicates whether the device address is assigned by the user (manual), or DHCP, or Others(BootP)."
+        },
+        {
+          "name": "configPhysAddress",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.13",
+          "label": "Config Phys Address",
+          "widget": "text-ro",
+          "access": "read-only",
+          "writable": false,
+          "help": "The interface's address at the protocol layer immediately 'below' the network layer in the protocol stack. This is the physical address for the end-station."
+        },
+        {
+          "name": "configPasswordAdmin",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.15",
+          "label": "Config Password Admin",
+          "widget": "text",
+          "access": "write-only",
+          "writable": true,
+          "help": "The adminstrator password"
+        },
+        {
+          "name": "configIpAddress",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.16",
+          "label": "Config Ip Address",
+          "widget": "ip",
+          "access": "read-write",
+          "writable": true,
+          "help": "The IP Address for the RDU box."
+        },
+        {
+          "name": "configNetMask",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.17",
+          "label": "Config Net Mask",
+          "widget": "ip",
+          "access": "read-write",
+          "writable": true,
+          "help": "The network mask for the RDU box."
+        },
+        {
+          "name": "configGateway",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.18",
+          "label": "Config Gateway",
+          "widget": "ip",
+          "access": "read-write",
+          "writable": true,
+          "help": "The Gatway Address for the unit."
+        },
+        {
+          "name": "configSave",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.19",
+          "label": "Config Save",
+          "widget": "select",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "save",
+              "value": 1
+            },
+            {
+              "label": "noop",
+              "value": 2
+            }
+          ],
+          "help": "Physically saves the current configuration to nvram. - use with care. (1) saves the configuration (2) does nothing."
+        },
+        {
+          "name": "configRestoreDefaults",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.22",
+          "label": "Config Restore Defaults",
+          "widget": "select",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "restore",
+              "value": 1
+            },
+            {
+              "label": "noop",
+              "value": 2
+            }
+          ],
+          "help": "Restores the configuration of the unit to the original settings."
+        },
+        {
+          "name": "configJumboEnable",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.43",
+          "label": "Config Jumbo Enable",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "Enable/Disable Jumbo Frame function. Maximum Length of jumbo frame is 10240 bytes."
+        }
+      ],
+      "grids": [
+        {
+          "name": "configPortTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.6",
+          "title": "Config Port Table",
+          "help": "A list of interface entries used for enterprise specific configuration. The number of entries is given by the value of ifNumber. All interface entries are assumed to be Ethernet interafaces.",
+          "columns": [
+            {
+              "name": "configPort",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.6.1.1",
+              "label": "Config Port",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "A unique value for each interface that correlates to ifIndex. Its value ranges between 1 and the value of ifNumber."
+            },
+            {
+              "name": "configPortSpeed",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.6.1.2",
+              "label": "Config Port Speed",
+              "widget": "select",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "disable",
+                  "value": 1
+                },
+                {
+                  "label": "auto",
+                  "value": 2
+                },
+                {
+                  "label": "rate10M-Half",
+                  "value": 3
+                },
+                {
+                  "label": "rate10M-Full",
+                  "value": 4
+                },
+                {
+                  "label": "rate100M-Half",
+                  "value": 5
+                },
+                {
+                  "label": "rate100M-Full",
+                  "value": 6
+                },
+                {
+                  "label": "rate1000M-Full",
+                  "value": 7
+                }
+              ],
+              "help": "The port's speed desired state."
+            },
+            {
+              "name": "configPortOperStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.6.1.3",
+              "label": "Config Port Oper Status",
+              "widget": "badge",
+              "access": "read-only",
+              "writable": false,
+              "options": [
+                {
+                  "label": "down",
+                  "value": 1
+                },
+                {
+                  "label": "rate10M-Half",
+                  "value": 2
+                },
+                {
+                  "label": "rate10M-Full",
+                  "value": 3
+                },
+                {
+                  "label": "rate100M-Half",
+                  "value": 4
+                },
+                {
+                  "label": "rate100M-Full",
+                  "value": 5
+                },
+                {
+                  "label": "rate1000M-Full",
+                  "value": 6
+                }
+              ],
+              "help": "The port's operating speed state."
+            },
+            {
+              "name": "configPortFlowControl",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.6.1.4",
+              "label": "Config Port Flow Control",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "The port will avoid transmitting a new packet for the period of time specified in a received PAUSE packet when enabled."
+            },
+            {
+              "name": "configPortFlowControlOper",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.6.1.5",
+              "label": "Config Port Flow Control Oper",
+              "widget": "badge",
+              "access": "read-only",
+              "writable": false,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "The port's operating flow control state."
+            }
+          ]
+        },
+        {
+          "name": "configMirrorTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.11.8",
+          "title": "Config Mirror Table",
+          "help": "A list of the Mirror",
+          "columns": [
+            {
+              "name": "configMirrorId",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.8.1.1",
+              "label": "Config Mirror Id",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "An index that uniquely identifies an entry in the Mirror Table. One entries are currently supported."
+            },
+            {
+              "name": "configMirrorMon",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.8.1.2",
+              "label": "Config Mirror Mon",
+              "widget": "number",
+              "access": "read-write",
+              "writable": true,
+              "help": "When mirroring is enabled (configMirroringMode = ingress, egress, both), this identifies the mirroring monitoring port. This value has a valid range of 1 to ifNumber when enabled."
+            },
+            {
+              "name": "configMirrorTXSrc",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.8.1.3",
+              "label": "Config Mirror TXSrc",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "When mirroring is enabled , this identifies the TX mirroring source port.This value has a valid range of 1 to ifNumber when enbaled.Each octet within this value specifies a set of eight ports, with the first octet specifying ports 1 through 8, the second octet specifying ports 9 through 16, etc.Within each octet, the most significant bit represents the lowest numbered port, and the least significant bit represents the highest numbered port. Thus, each port of the bridge is represented by a single bit within the value of this object. If that bit has a value of '1' then that port is included in the set of ports; the port is not included if its bit has a value of '0'."
+            },
+            {
+              "name": "configMirrorRXSrc",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.8.1.4",
+              "label": "Config Mirror RXSrc",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "When mirroring is enabled , this identifies the RX mirroring source port.This value has a valid range of 1 to ifNumber when enbaled.Each octet within this value specifies a set of eight ports, with the first octet specifying ports 1 through 8, the second octet specifying ports 9 through 16, etc.Within each octet, the most significant bit represents the lowest numbered port, and the least significant bit represents the highest numbered port. Thus, each port of the bridge is represented by a single bit within the value of this object. If that bit has a value of '1' then that port is included in the set of ports; the port is not included if its bit has a value of '0'."
+            },
+            {
+              "name": "configMirrorStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.11.8.1.5",
+              "label": "Config Mirror Status",
+              "widget": "select",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "active",
+                  "value": 1
+                },
+                {
+                  "label": "notInService",
+                  "value": 2
+                },
+                {
+                  "label": "notReady",
+                  "value": 3
+                },
+                {
+                  "label": "createAndGo",
+                  "value": 4
+                },
+                {
+                  "label": "createAndWait",
+                  "value": 5
+                },
+                {
+                  "label": "destroy",
+                  "value": 6
+                }
+              ],
+              "help": "The RowStatus for the Mirror entry."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tvlan",
+      "title": "Tagged VLAN",
+      "oid": "1.3.6.1.4.1.28866.2.11.13",
+      "fields": [
+        {
+          "name": "tvlanAsyOnOff",
+          "oid": "1.3.6.1.4.1.28866.2.11.13.5",
+          "label": "Tvlan Asy On Off",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "Enable/Disable IEEE 802.1Q Asymmetric VLAN"
+        }
+      ],
+      "grids": [
+        {
+          "name": "tvlanTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.13.1",
+          "title": "Tvlan Table",
+          "help": "A list of the VLANs",
+          "columns": [
+            {
+              "name": "tvlanId",
+              "oid": "1.3.6.1.4.1.28866.2.11.13.1.1.1",
+              "label": "Tvlan Id",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "The VLAN identifier. A maximum of 256 VLANs is supported. The value must be from 1 to 4094."
+            },
+            {
+              "name": "tvlanName",
+              "oid": "1.3.6.1.4.1.28866.2.11.13.1.1.2",
+              "label": "Tvlan Name",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "The VLAN name.Length must between 1 and 20."
+            },
+            {
+              "name": "tvlanMember",
+              "oid": "1.3.6.1.4.1.28866.2.11.13.1.1.3",
+              "label": "Tvlan Member",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "The set of the device's member ports that belong to the VLAN. Each octet within the value of this object specifies a set of eight ports, with the first octet specifying ports 1 through 8, the second octet specifying ports 9 through 16, etc. Within each octet, the most significant bit represents the lowest numbered port, and the least significant bit represents the highest numbered port. Thus, each port of the VLAN is represented by a single bit within the value of this object. If that bit has a value of '1' then that port is included in the set of ports; the port is not included if its bit has a value of '0'."
+            },
+            {
+              "name": "tvlanUntaggedPorts",
+              "oid": "1.3.6.1.4.1.28866.2.11.13.1.1.4",
+              "label": "Tvlan Untagged Ports",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "If that bit has a value of '1' the outgoing frame on the egress port is untagged. If that bit has a value of '0' the outgoing frame on the egress port is tagged."
+            },
+            {
+              "name": "tvlanStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.13.1.1.5",
+              "label": "Tvlan Status",
+              "widget": "select",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "active",
+                  "value": 1
+                },
+                {
+                  "label": "notready",
+                  "value": 3
+                },
+                {
+                  "label": "createAndwait",
+                  "value": 5
+                },
+                {
+                  "label": "destroy",
+                  "value": 6
+                }
+              ],
+              "help": "The status of an entry in the VLAN Table. Only a subset of the rowstatus variables (active, createAndGo, destroy) are available."
+            }
+          ]
+        },
+        {
+          "name": "tvlanPortTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.13.4",
+          "title": "Tvlan Port Table",
+          "help": "A list of ports and their associated VLAN.",
+          "columns": [
+            {
+              "name": "tvlanPortPortId",
+              "oid": "1.3.6.1.4.1.28866.2.11.13.4.1.1",
+              "label": "Tvlan Port Port Id",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "A port identifier that is in the range of 1 to ifNumber."
+            },
+            {
+              "name": "tvlanPortVlanId",
+              "oid": "1.3.6.1.4.1.28866.2.11.13.4.1.2",
+              "label": "Tvlan Port Vlan Id",
+              "widget": "number",
+              "access": "read-write",
+              "writable": true,
+              "help": "The default VLAN identifier, PVID. The value must be from 1 to 4094."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "port-trunk",
+      "title": "Port Trunk (LAG)",
+      "oid": "1.3.6.1.4.1.28866.2.11.14",
+      "fields": [],
+      "grids": [
+        {
+          "name": "portTrunkTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.14.1",
+          "title": "Port Trunk Table",
+          "help": "A list of port trunks and their associated members.",
+          "columns": [
+            {
+              "name": "portTrunkId",
+              "oid": "1.3.6.1.4.1.28866.2.11.14.1.1.1",
+              "label": "Port Trunk Id",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "The port trunk identifier. The current range is from 1 to 6."
+            },
+            {
+              "name": "portTrunkName",
+              "oid": "1.3.6.1.4.1.28866.2.11.14.1.1.2",
+              "label": "Port Trunk Name",
+              "widget": "text",
+              "access": "read-write",
+              "writable": true,
+              "help": "The Trunk name.Length must between 1 and 20."
+            },
+            {
+              "name": "portTrunkMember",
+              "oid": "1.3.6.1.4.1.28866.2.11.14.1.1.3",
+              "label": "Port Trunk Member",
+              "widget": "number-ro",
+              "access": "read-write",
+              "writable": true,
+              "index": true,
+              "help": "A port trunk member value indicates which port is a member of the specified trunk. Valid values are in the range from 0 to ifNumber. A zero indicates that no port is contained in the specifed member. Each octet within this value specifies a set of eight ports, with the first octet specifying ports 1 through 8, the second octet specifying ports 9 through 16, etc. Within each octet, the most significant bit represents the lowest numbered port, and the least significant bit represents the highest numbered port. Thus, each port of the bridge is represented by a single bit within the value of this object. If that bit has a value of '1' then that port is included in the set of ports; the port is not included if its bit has a value of '0'."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "igs",
+      "title": "IGMP Snooping",
+      "oid": "1.3.6.1.4.1.28866.2.11.22",
+      "fields": [
+        {
+          "name": "igsStatus",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.2",
+          "label": "Igs Status",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "default": "2",
+          "help": "Enables or disables IGMP snooping in the system."
+        },
+        {
+          "name": "igsv3Processing",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.3",
+          "label": "Igsv3 Processing",
+          "widget": "badge",
+          "access": "read-only",
+          "writable": false,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "default": "1",
+          "help": "To enable processing of IGMPv3 messages and to operate in IGMPv3 mode, this object must be set to enabled, when set as disabled the operation will be in IGMPv2 mode."
+        },
+        {
+          "name": "igsRouterPortPurgeInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.4",
+          "label": "Igs Router Port Purge Interval",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "260",
+          "help": "This is the interval (in seconds) after which a learnt router port entry will be purged. For each router port learnt, a 'RouterPortPurgeTimer' runs for 'RouterPortPurgeInterval'. This timer will be restarted whenever a router control message is received over that port. If no router control mssages are received for 'RouterPortPurgeInterval' time, the learnt router port entry will be purged."
+        },
+        {
+          "name": "igsHostPortPurgeInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.5",
+          "label": "Igs Host Port Purge Interval",
+          "widget": "number-ro",
+          "access": "read-only",
+          "writable": false,
+          "default": "260",
+          "help": "This is the interval (in seconds) after which a learnt host port entry will be purged. For each host port learnt, a 'PortPurgeTimer' runs for 'HostPortPurgeInterval'. This timer will be restarted whenever a report message from host is received over that port. If no report mssages are received for 'HostPortPurgeInterval' time, the learnt host entry will be purged from the multicast group."
+        },
+        {
+          "name": "igsReportForwardInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.6",
+          "label": "Igs Report Forward Interval",
+          "widget": "number-ro",
+          "access": "read-only",
+          "writable": false,
+          "default": "5",
+          "help": "This is the interval (in seconds) within which the next report messages for the same multicast group will not be forwarded out. The purpose of this timer is to avoid multiple report messages for the same group being forwarded out. So that unnecessary multicast packets in the network can be avoided. The 'ReportForwardTimer' is per multicast group. This timer is started as soon as a report message for that group is forwarded out. Within this 'ReportForwardInterval' if another report for the same group arrives, that report will not be forwarded. The first report message which is received for this group after the 'ReportForwardInterval' only will be forwarded out. When set as '0' , this timer will not be started and all the report messages will be forwarded as and when they are received."
+        },
+        {
+          "name": "igsLeaveProcessInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.7",
+          "label": "Igs Leave Process Interval",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "1",
+          "help": "This is the interval (in seconds) after which a Leave message is forwarded on either router port(if present) or on all ports of a bridge (if no router port present). when a leave message from a host for a group is received by the bridge, The bridge will form a group-specific query and sends it on the port on which the leave message is received. A timer is started by a bridge with a time interval equal to IgsLeaveProcessInterval. If a report message is received before above timer expires, Leave message is dropped.Otherwise Leave message is either forwarded on all ports of the bridge or only on router port depending upon the case."
+        },
+        {
+          "name": "igsMcastEntryAgeingInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.8",
+          "label": "Igs Mcast Entry Ageing Interval",
+          "widget": "number-ro",
+          "access": "read-only",
+          "writable": false,
+          "default": "600",
+          "help": "This is the interval (in seconds) after which the target will be checked for Multicast data hit for the entry This timer will be started for every (S, G) in the control plane."
+        },
+        {
+          "name": "igsSharedSegmentAggregationInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.9",
+          "label": "Igs Shared Segment Aggregation Interval",
+          "widget": "number-ro",
+          "access": "read-only",
+          "writable": false,
+          "default": "30",
+          "help": "This is the interval (in seconds) for which reports of IGMPv3 messages on a shared segment will be aggregated for a group. This timer will be started only when multiple hosts are identified on a port for the Multicast group. The timer will be stopped when all but one host is left on the port for the Multicast group. This timer will be re-started on its expiry and Multicast forwarding table will be updated."
+        },
+        {
+          "name": "igsGblReportFwdOnAllPorts",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.10",
+          "label": "Igs Gbl Report Fwd On All Ports",
+          "widget": "badge",
+          "access": "read-only",
+          "writable": false,
+          "options": [
+            {
+              "label": "allports",
+              "value": 1
+            },
+            {
+              "label": "rtrports",
+              "value": 2
+            }
+          ],
+          "default": "2",
+          "help": "IGMP snooping module will forward reports only on router ports by default, to enable forwarding on all other ports the object must be set to allports."
+        },
+        {
+          "name": "igsNextMcastFwdMode",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.13",
+          "label": "Igs Next Mcast Fwd Mode",
+          "widget": "badge",
+          "access": "read-only",
+          "writable": false,
+          "options": [
+            {
+              "label": "ipbased",
+              "value": 1
+            },
+            {
+              "label": "macbased",
+              "value": 2
+            }
+          ],
+          "default": "1",
+          "help": "This field describes the multicast forwarding mode that will be used upon restart of the ISS Switch."
+        },
+        {
+          "name": "igsQueryInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.14",
+          "label": "Igs Query Interval",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "125",
+          "help": "The frequency at which IGMP Host-Query packets are transmitted on this interface."
+        },
+        {
+          "name": "igsQueryMaxResponseTime",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.15",
+          "label": "Igs Query Max Response Time",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "10",
+          "help": "The maximum query response time advertised in IGMPv2 queries on this interface."
+        },
+        {
+          "name": "igsRobustnessValue",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.16",
+          "label": "Igs Robustness Value",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "2",
+          "help": "The Robustness Variable allows tuning for the expected packet loss on a subnet. If a subnet is expected to be lossy, the Robustness Variable may be increased. IGMP is robust to (Robustness Variable-1) packet losses."
+        },
+        {
+          "name": "igsLastMembQueryInterval",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.17",
+          "label": "Igs Last Memb Query Interval",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "1",
+          "help": "The Last Member Query Interval is the Max Response Time inserted into Group-Specific Queries sent in response to Leave Group messages, and is also the amount of time between Group-Specific Query messages. This value may be tuned to modify the leave latency of the network. A reduced value results in reduced time to detect the loss of the last member of a group. The value of this object is irrelevant if igmpInterfaceVersion is 1."
+        },
+        {
+          "name": "igsQuerierStateOnOff",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.1.18",
+          "label": "Igs Querier State On Off",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "To enable transmitting IGMP Query packets or to disable."
+        }
+      ],
+      "grids": [
+        {
+          "name": "igsVlanMcastFwdTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.3.1",
+          "title": "Igs Vlan Mcast Fwd Table",
+          "help": "This table contains VLAN based multicast forwarding information learnt when VLAN is ENABLED in the system.",
+          "columns": [
+            {
+              "name": "igsVlanMcastFwdVlanIdMac",
+              "oid": "1.3.6.1.4.1.28866.2.11.22.3.1.1.1",
+              "label": "Igs Vlan Mcast Fwd Vlan Id Mac",
+              "widget": "number-ro",
+              "access": "not-accessible",
+              "writable": false,
+              "index": true,
+              "help": "Vlan Id pertaining to the Multicast forwarding entry."
+            },
+            {
+              "name": "igsVlanMcastFwdGroupAddress",
+              "oid": "1.3.6.1.4.1.28866.2.11.22.3.1.1.2",
+              "label": "Igs Vlan Mcast Fwd Group Address",
+              "widget": "number-ro",
+              "access": "not-accessible",
+              "writable": false,
+              "index": true,
+              "help": "MAC multicast group address."
+            },
+            {
+              "name": "igsVlanMcastFwdPortListMac",
+              "oid": "1.3.6.1.4.1.28866.2.11.22.3.1.1.3",
+              "label": "Igs Vlan Mcast Fwd Port List Mac",
+              "widget": "text-ro",
+              "access": "read-only",
+              "writable": false,
+              "help": "List of ports who have members for the MAC multicast group and the Vlan Id."
+            }
+          ]
+        },
+        {
+          "name": "igsVlanRouterPortListTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.3.3",
+          "title": "Igs Vlan Router Port List Table",
+          "help": "This table contains list of bridge ports through which a router, in a particular VLAN, is reachable.",
+          "columns": [
+            {
+              "name": "igsVlanRouterPortListVlanId",
+              "oid": "1.3.6.1.4.1.28866.2.11.22.3.3.1.1",
+              "label": "Igs Vlan Router Port List Vlan Id",
+              "widget": "number-ro",
+              "access": "not-accessible",
+              "writable": false,
+              "index": true,
+              "help": "Vlan Id of the ports through which router is reachable."
+            },
+            {
+              "name": "igsVlanRouterPortList",
+              "oid": "1.3.6.1.4.1.28866.2.11.22.3.3.1.2",
+              "label": "Igs Vlan Router Port List",
+              "widget": "text-ro",
+              "access": "read-only",
+              "writable": false,
+              "help": "Contains list of bridge ports through which a router, in a particular VLAN, is reachable. These router ports are learnt through control messages received from routers, and can also be configured statically."
+            }
+          ]
+        },
+        {
+          "name": "igsVlanFilterTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.22.3.4",
+          "title": "Igs Vlan Filter Table",
+          "help": "This table contains configuration to disable IGMP snooping on specific Vlans. This Table is valid only when VLAN is enabled in the system.",
+          "columns": [
+            {
+              "name": "igsVlanId",
+              "oid": "1.3.6.1.4.1.28866.2.11.22.3.4.1.1",
+              "label": "Igs Vlan Id",
+              "widget": "number-ro",
+              "access": "not-accessible",
+              "writable": false,
+              "index": true,
+              "help": "Vlan Id for which IGMP snooping feature is to be disabled."
+            },
+            {
+              "name": "igsVlanFilterStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.22.3.4.1.2",
+              "label": "Igs Vlan Filter Status",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "When status is set as enabled, IGMP snooping feature is disabled for that Vlan Id. When status is set as disabled, the entry stands invalid. In that case IGMP snooping feature remains enabled for that Vlan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dot1x",
+      "title": "802.1X",
+      "oid": "1.3.6.1.4.1.28866.2.11.23",
+      "fields": [
+        {
+          "name": "radiusServerAddress",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.1.1",
+          "label": "Radius Server Address",
+          "widget": "ip",
+          "access": "read-write",
+          "writable": true,
+          "help": "The IP address of the RADIUS server."
+        },
+        {
+          "name": "radiusServerPort",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.1.2",
+          "label": "Radius Server Port",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "help": "The Port of the RADIUS server."
+        },
+        {
+          "name": "radiusServerSharedSecret",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.1.3",
+          "label": "Radius Server Shared Secret",
+          "widget": "text",
+          "access": "read-write",
+          "writable": true,
+          "help": "The secret string which is shared between Server and Client."
+        },
+        {
+          "name": "dot1xAuthSystemControl",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.1",
+          "label": "Dot1x Auth System Control",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "Enable/Disable Static 802.1x. A (1) enables, a (2) disables."
+        },
+        {
+          "name": "dot1xAuthQuietPeriod",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.2",
+          "label": "Dot1x Auth Quiet Period",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "60",
+          "help": "The value, in seconds, of the quietPeriod constant currently in use by the Authenticator PAE state machine."
+        },
+        {
+          "name": "dot1xAuthTxPeriod",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.3",
+          "label": "Dot1x Auth Tx Period",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "30",
+          "help": "The value, in seconds, of the txPeriod constant currently in use by the Authenticator PAE state machine."
+        },
+        {
+          "name": "dot1xAuthSuppTimeout",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.4",
+          "label": "Dot1x Auth Supp Timeout",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "30",
+          "help": "The value, in seconds, of the suppTimeout constant currently in use by the Backend Authentication state machine."
+        },
+        {
+          "name": "dot1xAuthServerTimeout",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.5",
+          "label": "Dot1x Auth Server Timeout",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "30",
+          "help": "The value, in seconds, of the serverTimeout constant currently in use by the Backend Authentication state machine."
+        },
+        {
+          "name": "dot1xAuthMaxReq",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.6",
+          "label": "Dot1x Auth Max Req",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "2",
+          "help": "The value of the maxReq constant currently in use by the Backend Authentication state machine."
+        },
+        {
+          "name": "dot1xAuthReAuthPeriod",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.7",
+          "label": "Dot1x Auth Re Auth Period",
+          "widget": "number",
+          "access": "read-write",
+          "writable": true,
+          "default": "3600",
+          "help": "The value, in seconds, of the reAuthPeriod constant currently in use by the Reauthentication Timer state machine."
+        },
+        {
+          "name": "dot1xAuthReAuthEnabled",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.8",
+          "label": "Dot1x Auth Re Auth Enabled",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "The enable/disable control used by the Reauthentication Timer state machine (8.5.5.1)."
+        }
+      ],
+      "grids": [
+        {
+          "name": "dot1xAuthConfigPortTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.23.2.9",
+          "title": "Dot1x Auth Config Port Table",
+          "help": "A table that contains the configuration objects for the Authenticator PAE associated with each port. An entry appears in this table for each port that may authenticate access to itself.",
+          "columns": [
+            {
+              "name": "dot1xAuthConfigPortNumber",
+              "oid": "1.3.6.1.4.1.28866.2.11.23.2.9.1.1",
+              "label": "Dot1x Auth Config Port Number",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "A unique value for each interface that correlates to ifIndex. Its value ranges between 1 and the value of ifNumber."
+            },
+            {
+              "name": "dot1xAuthConfigPortControl",
+              "oid": "1.3.6.1.4.1.28866.2.11.23.2.9.1.2",
+              "label": "Dot1x Auth Config Port Control",
+              "widget": "toggle",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "enabled",
+                  "value": 1
+                },
+                {
+                  "label": "disabled",
+                  "value": 2
+                }
+              ],
+              "help": "The current value of the controlled Port control parameter for the Port."
+            },
+            {
+              "name": "dot1xAuthConfigPortStatus",
+              "oid": "1.3.6.1.4.1.28866.2.11.23.2.9.1.3",
+              "label": "Dot1x Auth Config Port Status",
+              "widget": "badge",
+              "access": "read-only",
+              "writable": false,
+              "options": [
+                {
+                  "label": "authnull",
+                  "value": 0
+                },
+                {
+                  "label": "authorized",
+                  "value": 1
+                },
+                {
+                  "label": "unauthorized",
+                  "value": 2
+                }
+              ],
+              "help": "The current value of the controlled Port status parameter for the Port."
+            },
+            {
+              "name": "dot1xAuthConfigPortSessionTime",
+              "oid": "1.3.6.1.4.1.28866.2.11.23.2.9.1.4",
+              "label": "Dot1x Auth Config Port Session Time",
+              "widget": "counter",
+              "access": "read-only",
+              "writable": false,
+              "help": "The duration of the session in seconds."
+            },
+            {
+              "name": "dot1xAuthConfigPortSessionUserName",
+              "oid": "1.3.6.1.4.1.28866.2.11.23.2.9.1.5",
+              "label": "Dot1x Auth Config Port Session User Name",
+              "widget": "text-ro",
+              "access": "read-only",
+              "writable": false,
+              "help": "The User-Name representing the identity of the Supplicant PAE."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qo-s",
+      "title": "QoS",
+      "oid": "1.3.6.1.4.1.28866.2.11.26",
+      "fields": [],
+      "grids": [
+        {
+          "name": "dot1pPortTable",
+          "oid": "1.3.6.1.4.1.28866.2.11.26.3",
+          "title": "Dot1p Port Table",
+          "help": "A list of 802.1p port default priority Entries.",
+          "columns": [
+            {
+              "name": "dot1pPortIndex",
+              "oid": "1.3.6.1.4.1.28866.2.11.26.3.1.1",
+              "label": "Dot1p Port Index",
+              "widget": "number-ro",
+              "access": "read-only",
+              "writable": false,
+              "index": true,
+              "help": "A port identifier that is in the range of 1 to ifNumber."
+            },
+            {
+              "name": "dot1pPortPriority",
+              "oid": "1.3.6.1.4.1.28866.2.11.26.3.1.2",
+              "label": "Dot1p Port Priority",
+              "widget": "select",
+              "access": "read-write",
+              "writable": true,
+              "options": [
+                {
+                  "label": "low",
+                  "value": 1
+                },
+                {
+                  "label": "middle",
+                  "value": 2
+                },
+                {
+                  "label": "high",
+                  "value": 3
+                },
+                {
+                  "label": "highest",
+                  "value": 4
+                }
+              ],
+              "help": "For ingress untagged packets, the per port 'Default Priority' setting will be applied to packets of each port to provide port-based traffic prioritization. For ingress tagged packets, Web Smart Switches will refer to their 802.1p information and prioritize them with 4 different priority queues."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traffic-mgmt",
+      "title": "Traffic Management",
+      "oid": "1.3.6.1.4.1.28866.2.11.27",
+      "fields": [
+        {
+          "name": "broadcastStormCtrlGlobalOnOff",
+          "oid": "1.3.6.1.4.1.28866.2.11.27.3.1",
+          "label": "Broadcast Storm Ctrl Global On Off",
+          "widget": "toggle",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "enabled",
+              "value": 1
+            },
+            {
+              "label": "disabled",
+              "value": 2
+            }
+          ],
+          "help": "This object indicates storm control function is enabled or disabled for device. When you enable broadcast storm control function, Web Smart Switches will allowed you to limit the number of broadcast packets per second going through device."
+        },
+        {
+          "name": "broadcastStormGlobalThreshold",
+          "oid": "1.3.6.1.4.1.28866.2.11.27.3.2",
+          "label": "Broadcast Storm Global Threshold",
+          "widget": "select",
+          "access": "read-write",
+          "writable": true,
+          "options": [
+            {
+              "label": "disabled",
+              "value": 1
+            },
+            {
+              "label": "kBps-8",
+              "value": 2
+            },
+            {
+              "label": "kBps-16",
+              "value": 3
+            },
+            {
+              "label": "kBps-32",
+              "value": 4
+            },
+            {
+              "label": "kBps-64",
+              "value": 5
+            },
+            {
+              "label": "kBps-128",
+              "value": 6
+            },
+            {
+              "label": "kBps-256",
+              "value": 7
+            },
+            {
+              "label": "kBps-512",
+              "value": 8
+            },
+            {
+              "label": "kBps-1024",
+              "value": 9
+            },
+            {
+              "label": "kBps-2048",
+              "value": 10
+            },
+            {
+              "label": "kBps-4096",
+              "value": 11
+            }
+          ],
+          "help": "The threshold value in unit of thousand bytes per second for broadcast traffic of the specific port."
+        }
+      ],
+      "grids": []
+    }
+  ]
+}

@@ -47,6 +47,22 @@ const busSettled = {};
 //   ''      — nothing has been read yet
 let busSource = '';
 
+// THE SHELL API THIS FILE CONSUMES, AND ITS VERSION (2026-10-30 audit). The
+// contract is written down in Documentation/CONTRACTS.md ("OS.switchBus — the
+// shell store, v1"): `switchBusRead(host, action) -> data | null`,
+// `switchBusState(host) -> {reachable, ...} | null`, optional
+// `switchBusWatch(fn) -> stop()`. The shell declares `OS.switchBusVersion`; a
+// shell that declares another major is not read (HTTP answers instead), and one
+// that declares none is the v1 shell that predates the field.
+const SWITCH_BUS_VERSION = 1;
+
+function busShellSpeaks(shell) {
+    if (!shell) return false;
+    const version = shell.switchBusVersion;
+    if (version !== undefined && Number(version) !== SWITCH_BUS_VERSION) return false;
+    return typeof shell.switchBusRead === 'function' && typeof shell.switchBusState === 'function';
+}
+
 // The shell, or null. NEVER assume the parent is the shell: it is the same
 // window when this page is opened directly, and reading `parent.OS` across a
 // foreign origin throws rather than returning undefined.
@@ -54,7 +70,7 @@ function busShell() {
     try {
         if (!window.parent || window.parent === window) return null;
         const shell = window.parent.OS;
-        return shell && typeof shell.switchBusRead === 'function' ? shell : null;
+        return busShellSpeaks(shell) ? shell : null;
     } catch (err) {
         // A cross-origin parent. Not a fault: it means this page is embedded
         // somewhere that is not the shell, and the HTTP leg is correct there.

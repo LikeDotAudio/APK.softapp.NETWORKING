@@ -13,12 +13,11 @@ Paths under `SWITCH/`.
 | **A write is confirmed, shown, and logged.** The modal shows the old and new value and says *before* confirming when nothing leaves the browser; the server writes `config/pushlog.json`. A failed POST comes back as `{error}` and the modal closes. | `requestPush()` / `confirmPush()` (`js/push.js`); `PUSHLOG_FILE` (`WEB.OsApi/SRC/netgear_switches.py:172`) |
 | **A MIB write is confirmed and read back**, and the control reverts on cancel or failure. | `mibSet()` (`js/tabs/mib.js:223`) |
 | **Ask the bus before the switch; one bus connection.** Retained agent leaves answer reads with a bounded 2 s settle; the page reads the shell's store, never its own MQTT client. | `BUS_SETTLE_MS` (`js/bus.js:36`), `busShell()` (:53), `busSettle()` (:78) |
-| **One vendor vocabulary, held in step.** `DESCRIBED_VENDORS` must equal the server's `VENDORS`; the page never fetches it at runtime because three of four hosts have no `/api/`. | `js/switches.js:31`; `check_vendor_sets.mjs` |
+| **The server's vendor word wins.** When `/api/netgear/switches` sends `vendors` the page uses it; `FALLBACK_VENDORS` answers only the three server-less hosts and is held to the recorded contract fixture, never to the server's source. | `adoptServerVendors()` (`js/switches.js`); `SWITCH/test/contract.test.js` |
+| **The shell API is a versioned contract.** `OS.switchBus` v1 is written in CONTRACTS.md and `busShellSpeaks()` refuses another major. | `js/bus.js` |
 | **Names are data, not code.** Toggle names are set with `textContent` and DOM attributes. | `js/boot.js:12` comment and the code under it |
 
 ## Where it does not hold
 
-- **`check_vendor_sets.mjs` is not run by anything**: no workflow or hook calls it.
-- **The root `display.json`** (`"entry": "main.py"`, "NMOS Broadcast") is an old template card; the live
-  manifest is `SWITCH/display.json`.
-- **`index.html` loads SheetJS from `cdn.sheetjs.com`**, so `.xlsx` export needs the internet.
+- **The tests are run by hand** (`node --test SWITCH/test/*.test.js`); house rule, no CI.
+- **Routes key on inventory `id`, and OsApi writes the push log into this tracked tree** — both handed to WEB.OsApi.

@@ -59,6 +59,8 @@ async function bootSwitches() {
         console.warn(`${API_BASE}/switches did not answer: ${err.message}`);
     }
 
+    // The vendor vocabulary is the server's when it says one (switches.js).
+    if (inventory) adoptServerVendors(inventory.vendors);
     const switches = (inventory && inventory.switches) || [];
     for (const sw of switches) {
         addToggle({id: sw.id, name: sw.name || sw.host, host: sw.host, vendor: sw.vendor}, '');

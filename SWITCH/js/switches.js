@@ -18,20 +18,38 @@
 const NATIVE_VENDOR = 'netgear';
 
 // THE VENDORS THIS PAGE MAY DESCRIBE, which is not the set it can read — that
-// is NATIVE_VENDOR alone. `VENDORS` in APK:OS/netgear_switches.py is the
-// authority and refuses anything else on the way into the inventory; this is
-// the page's copy, and it exists because foreignVendorPanel() below asserts
-// three things about a row — a transport, an agent binary and a crate path —
-// and a word in neither set has none of them.
+// is NATIVE_VENDOR alone. The server's `VENDORS` (WEB.OsApi netgear_switches.py)
+// is the authority and refuses anything else on the way into the inventory.
+// SINCE THE 2026-10-30 AUDIT THE PAGE TAKES THE SERVER'S WORD: when
+// `GET /api/netgear/switches` carries `vendors`, boot.js hands it to
+// adoptServerVendors() and that list is the one used. The constant below is
+// only the answer for the three ways this page is served with NO server (the
+// Storage-Portal static mount, apk.audio, file://) — where no server refusal is
+// in play at all. It is held to the server's recorded answer by
+// test/contract.test.js (fixtures/api_netgear_switches.json), never by reading
+// the server's source. foreignVendorPanel() below asserts three things about a
+// row — a transport, an agent binary and a crate path — and a word in neither
+// set has none of them.
 //
 // `unknown` is the word a discovery candidate carries, honestly, because
 // nothing has asked the far end who made it. Neither the agent binary nor the
 // Vendors crate that word would name exists — interpolating it into those
 // sentences invented both, fluently and with no error. PLAN-507.01.
-const DESCRIBED_VENDORS = ['netgear', 'trendnet'];
+const FALLBACK_VENDORS = ['netgear', 'trendnet'];
+let describedVendors = FALLBACK_VENDORS;
+
+// The server's list, when it sent one. Ignored unless it is a non-empty list of
+// words, so a malformed answer cannot empty the guard.
+function adoptServerVendors(list) {
+    if (!Array.isArray(list)) return false;
+    const words = list.map(v => String(v).trim().toLowerCase()).filter(Boolean);
+    if (!words.length) return false;
+    describedVendors = words;
+    return true;
+}
 
 function hasVendorAgent(vendor) {
-    return DESCRIBED_VENDORS.includes(vendor);
+    return describedVendors.includes(vendor);
 }
 
 // The word on the row is the protocol token the vendor's agent publishes under,
@@ -85,7 +103,7 @@ function foreignVendorPanel(el) {
 // this says. Nothing is claimed to be wrong either — an unrecognised vendor is
 // a gap in what was asked, not a fault in the hardware.
 function unnamedVendorPanel(name, vendor, host) {
-    const known = DESCRIBED_VENDORS.map(v => `<code>${v}</code>`).join(', ');
+    const known = describedVendors.map(v => `<code>${v}</code>`).join(', ');
     return `<div class="section">
         <h2>${name}</h2>` + unaskedPanel(
         `NOT ASKED — NOTHING IN THIS REPOSITORY PUBLISHES UNDER "${vendor.toUpperCase()}".`,

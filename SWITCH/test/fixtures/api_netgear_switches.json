@@ -1,0 +1,35 @@
+{
+  "_": "CONTRACT FIXTURE, not a recording: the shape GET /api/netgear/switches is asked to answer (rows as WEB.OsApi serves config/switches.json, plus the server's VENDORS as `vendors` — handoff to WEB.OsApi, 2026-10-30). The live answer recorded the same day is api_netgear_switches.recorded.json (an empty inventory, no `vendors` yet). Re-record this from Portal-OsApi once `vendors` ships.",
+  "switches": [
+    {
+      "id": "switch-1",
+      "name": "Broadcast",
+      "vendor": "netgear",
+      "host": "10.201.100.164",
+      "network": "10.201.100.0/24",
+      "model": "M4350-44M4X4V",
+      "location": "Server Room",
+      "notes": "Primary network switch",
+      "serial": "7FS959530007C",
+      "firmware": "14.0.6.19",
+      "mac": "28:94:01:7C:04:94"
+    },
+    {
+      "id": "switch-2",
+      "name": "Stadium-Event",
+      "vendor": "netgear",
+      "host": "10.201.100.178",
+      "network": "10.201.100.0/24",
+      "model": "M4350-44M4X4V",
+      "location": "",
+      "notes": "",
+      "serial": "7FRA5951A01E8",
+      "firmware": "14.0.6.19",
+      "mac": "28:94:01:7D:EA:01"
+    }
+  ],
+  "vendors": [
+    "netgear",
+    "trendnet"
+  ]
+}

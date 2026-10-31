@@ -1,0 +1,15 @@
+{
+  "_": "Where each fixture came from. Recorded 2026-10-30 off the running bench with curl: Portal-OsApi (http://<container>:8080/api/\u2026) and Plugin-SNMP (http://<container>:8140/api/\u2026, which the Traffic-Router serves at /plugins/snmp/). The SNMP schema is the TEG-240WS MIB the engine parses; the walk is the real 502 the engine answers when the switch does not respond. Re-record with the same GETs; never hand-edit a recorded file.",
+  "recorded": {
+    "api_netgear_switches.recorded.json": "GET /api/netgear/switches",
+    "api_netgear_pushlog.json": "GET /api/netgear/pushlog",
+    "api_network_candidates.json": "GET /api/network/candidates",
+    "plugins_snmp_api_schema.json": "GET /plugins/snmp/api/schema",
+    "plugins_snmp_api_config.json": "GET /plugins/snmp/api/config",
+    "plugins_snmp_api_pushlog.json": "GET /plugins/snmp/api/pushlog",
+    "plugins_snmp_api_walk.502.json": "GET /plugins/snmp/api/walk?oid=1.3.6.1.2.1.1 (HTTP 502, switch silent)"
+  },
+  "contract": {
+    "api_netgear_switches.json": "the requested shape (see its `_`)"
+  }
+}
