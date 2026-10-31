@@ -31,6 +31,7 @@ None. Vanilla JS loaded by `SWITCH/index.html`; SheetJS is vendored at `SWITCH/v
 - `config/switches.json` is edited by hand; the image carries whatever is committed.
 
 ## Delivered from the 2026-10-30 audit
+- **Shell declares the switch-bus version** — `OS.switchBusVersion = 1` in root `OS/Network/switch-bus/switch-bus.js` (peer session); the page's v1 guard now sees it.
 
 - **Contract tests on recorded responses** — `SWITCH/test/` (`node --test SWITCH/test/*.test.js`, 11 pass):
   `/api/netgear/switches|pushlog`, `/api/network/candidates` and `/plugins/snmp/api/schema|config|pushlog|walk`

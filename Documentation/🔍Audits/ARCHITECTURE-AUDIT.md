@@ -28,5 +28,4 @@ Score key: 3 meets the standard · 2 minor gaps · 1 significant gaps · 0 absen
 ## Findings
 1. **Good — one funnel for reads.** [`SWITCH/js/api.js`](../../SWITCH/js/api.js) is the only place a tab asks a question; assumed switches are answered by `simulator.js` and marked `simulated: true`; a live row is never simulated (explicit comment, now tested).
 2. **Good — plugin, not a port.** The MIB view talks to PLUGIN.SNMP at same-origin `/plugins/snmp/` (`js/state.js`) — matches the one-gateway house rule; the plugin serves no page.
-3. **Waiting on the OS (handoff filed) — shell declares its bus version.** `js/bus.js` checks `OS.switchBusVersion`; the shell does not set it yet (absent reads as v1).
 4. **Smoke page present** — [SMOKE.md](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md).
