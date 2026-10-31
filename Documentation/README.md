@@ -11,6 +11,12 @@ The documentation for `NETWORK.Switch`, in the same lanes as the APK.audio monor
 | [🔍Audits](%F0%9F%94%8DAudits/INDEX.md) | 1 | Findings against the built thing; known issues, measured. |
 | [🛣Roadmap](%F0%9F%9B%A3Roadmap/INDEX.md) | 1 | Plans are not kept here: every plan is a card in the APK.audio monorepo's `Documentation/🛣Roadmap/roadmap.htm`. |
 | [💡Notes and Ideas](%F0%9F%92%A1Notes%20and%20Ideas/INDEX.md) | 0 | Loose notes and ideas not yet filed. |
+
+**Books and pages of its own**
+
+| Page | What |
+|---|---|
+| [CONTRACTS.md](CONTRACTS.md) | Contract Bindings — `NETWORK.Switch` |
 <!-- /wiki:lanes -->
 
 <!-- wiki:smoke -->
