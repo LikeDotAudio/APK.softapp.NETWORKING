@@ -61,7 +61,10 @@ async function bootSwitches() {
 
     // The vendor vocabulary is the server's when it says one (switches.js).
     if (inventory) adoptServerVendors(inventory.vendors);
-    const switches = (inventory && inventory.switches) || [];
+    // EVERY ROW IS ADDRESSED BY ITS `key` (serial, else MAC, else the legacy id —
+    // WEB.OsApi 0047b53), which every /api/netgear/switches/<key>/… route
+    // accepts: identity on this bench is serial/MAC, never an inventory slot.
+    const switches = ((inventory && inventory.switches) || []).map(sw => ({...sw, id: switchKeyOf(sw)}));
     for (const sw of switches) {
         addToggle({id: sw.id, name: sw.name || sw.host, host: sw.host, vendor: sw.vendor}, '');
     }

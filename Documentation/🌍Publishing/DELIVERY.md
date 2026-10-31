@@ -48,3 +48,11 @@ None. Vanilla JS loaded by `SWITCH/index.html`; SheetJS is vendored at `SWITCH/v
   root), so the Launch Pad is unchanged.
 - **SheetJS vendored** — `SWITCH/vendor/sheetjs/xlsx.full.min.js` 0.20.3 + LICENSE + `upstream.json` (sha256, held
   by a test); `index.html` loads no script off the internet.
+- **Server vendor list in use** — WEB.OsApi 0047b53 answers `vendors` on `GET /api/netgear/switches`; `boot.js`
+  adopts it (the static fallback answers only server-less hosts). Fixture updated to that shape (hand-made; re-record
+  after `up-stack.sh WEB.OsApi`). Verified: `node --test SWITCH/test/*.test.js` 12 pass.
+- **Rows keyed by serial/MAC** — live rows are addressed by the server's `key` (serial → MAC → id) through
+  `switchKeyOf()` (`js/switches.js`, `js/boot.js`); every route accepts it (WEB.OsApi 0047b53). Tested.
+- **Push log out of the tracked tree** — the server writes `$APKAUDIO_LOG_DIR/netgear-pushlog.json`;
+  `SWITCH/config/pushlog.json` is a read-only seed the page reads only with no server (`js/tabs/pushlog.js`). The page
+  never wrote it.

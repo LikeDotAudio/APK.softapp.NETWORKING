@@ -1,5 +1,5 @@
 {
-  "_": "CONTRACT FIXTURE, not a recording: the shape GET /api/netgear/switches is asked to answer (rows as WEB.OsApi serves config/switches.json, plus the server's VENDORS as `vendors` — handoff to WEB.OsApi, 2026-10-30). The live answer recorded the same day is api_netgear_switches.recorded.json (an empty inventory, no `vendors` yet). Re-record this from Portal-OsApi once `vendors` ships.",
+  "_": "HAND-MADE CONTRACT FIXTURE in the shape WEB.OsApi 0047b53 answers GET /api/netgear/switches: rows carry `key` (serial, else MAC, else id) and the response carries `vendors` (the server's VENDORS). Not yet re-recorded off the live bench (that waits on up-stack WEB.OsApi); the 2026-10-30 recording of the old server is api_netgear_switches.recorded.json.",
   "switches": [
     {
       "id": "switch-1",
@@ -12,7 +12,8 @@
       "notes": "Primary network switch",
       "serial": "7FS959530007C",
       "firmware": "14.0.6.19",
-      "mac": "28:94:01:7C:04:94"
+      "mac": "28:94:01:7C:04:94",
+      "key": "7FS959530007C"
     },
     {
       "id": "switch-2",
@@ -25,7 +26,8 @@
       "notes": "",
       "serial": "7FRA5951A01E8",
       "firmware": "14.0.6.19",
-      "mac": "28:94:01:7D:EA:01"
+      "mac": "28:94:01:7D:EA:01",
+      "key": "7FRA5951A01E8"
     }
   ],
   "vendors": [

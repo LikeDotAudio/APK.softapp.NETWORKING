@@ -8,13 +8,14 @@ recorded off the bench (`SWITCH/test/fixtures/SOURCES.json` says from where). Ru
 
 | Route | Shape the page reads | Held by |
 |---|---|---|
-| `GET /api/netgear/switches` | `{switches: [{id, name, host, vendor, serial, mac, …}], vendors?: [word]}` — `vendors` is the server's `VENDORS`; when present the page uses it (`adoptServerVendors`), else its static fallback | `contract.test.js` (fixture `api_netgear_switches.json`; the server does not send `vendors` yet — handoff) |
-| `POST /api/netgear/switches/<id>/<action>` | one of the eight reads (`device-info ports port-status neighbors poe lag vlans qos`), JSON; `{error}` on failure | `api.test.js` (route and method) |
+| `GET /api/netgear/switches` | `{switches: [{key, id, name, host, vendor, serial, mac, …}], vendors: [word]}` — `key` is serial → MAC → id (WEB.OsApi 0047b53) and is what the page addresses a row by; `vendors` is the server's `VENDORS`, used via `adoptServerVendors` | `contract.test.js` (hand-made fixture in that shape; re-record after up-stack) |
+| `POST /api/netgear/switches/<key>/<action>` (serial, MAC or id accepted) | one of the eight reads (`device-info ports port-status neighbors poe lag vlans qos`), JSON; `{error}` on failure | `api.test.js` (route and method) |
 | `GET /api/netgear/pushlog` | `{entries: [...]}` | `contract.test.js` |
 | `GET /api/network/candidates` | `{candidates: [...], count}` | `contract.test.js` |
 
-Rows are addressed by `id` today; identity on the bench is serial/MAC (every row carries both, asserted) — keying
-the routes by serial is handed to WEB.OsApi.
+Live rows are addressed by `key` (`switchKeyOf()`); the committed inventory read with no server (assumed,
+simulated rows) keeps its `id`. The live push log is the server's (`$APKAUDIO_LOG_DIR/netgear-pushlog.json`);
+`SWITCH/config/pushlog.json` is a read-only seed nothing writes.
 
 ## HTTP — PLUGIN.SNMP engine, same-origin at `/plugins/snmp/` (`SNMP_BASE`)
 

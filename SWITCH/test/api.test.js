@@ -51,6 +51,8 @@ test('a read no leaf carries goes to HTTP, POSTed at the one route the server ow
     const data = await page.runAsync(`apiCall(${JSON.stringify(row.id)}, 'vlans')`);
     assert.deepStrictEqual(data, { vlans: [] });
     assert.deepStrictEqual(page.calls.map(c => [c.method, c.url]), [['POST', `/api/netgear/switches/${row.id}/vlans`]]);
+    // boot.js addresses live rows by their server key (the serial), which the route accepts.
+    assert.strictEqual(page.run(`switchKeyOf(${JSON.stringify(row)})`), row.serial);
 });
 
 test('a shell that declares another switch-bus version is not read', async () => {

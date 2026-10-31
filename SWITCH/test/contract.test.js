@@ -19,8 +19,17 @@ test('GET /api/netgear/switches: an inventory of rows with the fields boot.js re
             for (const key of ['id', 'name', 'host', 'vendor']) assert.strictEqual(typeof sw[key], 'string', `${name}: ${key}`);
             // Identity is serial/MAC: every row carries both (house rule).
             assert.ok(sw.serial && sw.mac, `${name}: ${sw.id} carries serial and mac`);
+            if (name === 'api_netgear_switches.json') assert.strictEqual(sw.key, sw.serial, 'the server key is the serial');
         }
     }
+});
+
+test('a live row is addressed by its server key, then serial, MAC, id', () => {
+    const page = load(['js/state.js', 'js/switches.js']);
+    const row = fixture('api_netgear_switches.json').switches[0];
+    assert.strictEqual(page.run(`switchKeyOf(${JSON.stringify(row)})`), row.key);
+    assert.strictEqual(page.run(`switchKeyOf({id: 'switch-9', mac: 'AA'})`), 'AA');
+    assert.strictEqual(page.run(`switchKeyOf({id: 'switch-9'})`), 'switch-9');
 });
 
 test('the page vendor fallback equals the server vendor list, and the server word wins when sent', () => {

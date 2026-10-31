@@ -48,6 +48,12 @@ function adoptServerVendors(list) {
     return true;
 }
 
+// The address a live row is asked by: the server's `key` (serial → MAC → id),
+// falling back to serial, MAC, then id for an inventory read with no server.
+function switchKeyOf(row) {
+    return String((row && (row.key || row.serial || row.mac || row.id)) || '');
+}
+
 function hasVendorAgent(vendor) {
     return describedVendors.includes(vendor);
 }

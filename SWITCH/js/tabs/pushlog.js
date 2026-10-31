@@ -7,9 +7,11 @@
 // Two write paths reach a switch, and each keeps its own record of the writes
 // that actually landed on hardware, in the same entry shape:
 //   - the vendor (Netgear/TRENDnet) path, WEB.OsApi `log_push()`, served at
-//     `${API_BASE}/pushlog`. `config/pushlog.json` is that file, tracked: on a
-//     host with no server in front of it the route 404s and the file is still
-//     right there, so it is read directly and marked as read, not answered.
+//     `${API_BASE}/pushlog`. The server keeps the live log in its state
+//     volume ($APKAUDIO_LOG_DIR/netgear-pushlog.json, WEB.OsApi 0047b53);
+//     `config/pushlog.json` is only the tracked, READ-ONLY seed: on a host with
+//     no server in front of it the route 404s and the seed is read directly
+//     and marked as read, not answered. Nothing writes the tracked file.
 //   - the MIB path, PLUGIN.SNMP `confirmed_write()`, served at
 //     `${SNMP_BASE}api/pushlog` (`{"entries":[…]}`, plus `read_back` and `via`).
 //     It has no file fallback: its log lives in the engine's state volume, so an

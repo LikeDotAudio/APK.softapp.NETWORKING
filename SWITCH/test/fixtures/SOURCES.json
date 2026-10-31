@@ -10,6 +10,6 @@
     "plugins_snmp_api_walk.502.json": "GET /plugins/snmp/api/walk?oid=1.3.6.1.2.1.1 (HTTP 502, switch silent)"
   },
   "contract": {
-    "api_netgear_switches.json": "the requested shape (see its `_`)"
+    "api_netgear_switches.json": "hand-made in WEB.OsApi 0047b53's shape (key per row, vendors); re-record after up-stack"
   }
 }

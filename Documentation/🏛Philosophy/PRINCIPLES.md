@@ -20,4 +20,4 @@ Paths under `SWITCH/`.
 ## Where it does not hold
 
 - **The tests are run by hand** (`node --test SWITCH/test/*.test.js`); house rule, no CI.
-- **Routes key on inventory `id`, and OsApi writes the push log into this tracked tree** — both handed to WEB.OsApi.
+- **The shell does not declare its bus version yet** (absent reads as v1) — handed to the OS.
