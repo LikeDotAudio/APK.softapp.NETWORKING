@@ -57,3 +57,6 @@ None. Vanilla JS loaded by `SWITCH/index.html`; SheetJS is vendored at `SWITCH/v
 - **Push log out of the tracked tree** — the server writes `$APKAUDIO_LOG_DIR/netgear-pushlog.json`;
   `SWITCH/config/pushlog.json` is a read-only seed the page reads only with no server (`js/tabs/pushlog.js`). The page
   never wrote it.
+
+## Releases
+- **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
