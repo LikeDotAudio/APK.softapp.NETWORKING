@@ -21,7 +21,7 @@ async function runSearch() {
     // round trips and a connect timeout apiece, with nothing on screen to say
     // why the row was not in the results. It is said now. PLAN-507.01.
     const rows = getAllSwitchIds();
-    const switches = rows.filter(sw => !sw.candidate && isNative(sw));
+    const switches = rows.filter(sw => !sw.candidate && (isNative(sw) || sw.assumed));
     const skipped = rows.length - switches.length;
     const results = [];
 

@@ -61,3 +61,12 @@ test('a shell that declares another switch-bus version is not read', async () =>
     assert.strictEqual(page.run('busShell() === null'), true);
     assert.strictEqual(page.run(`SWITCH_BUS_VERSION`), 1);
 });
+
+test('TRENDnet TEG-240WS is simulated with 24 1G ports', () => {
+    const page = load(FILES);
+    const trendnetRow = { id: 'switch-4', name: 'TRENDnet TEG-240WS', vendor: 'trendnet', model: 'TEG-240WS' };
+    const ports = page.run(`simulatedPortRows(${JSON.stringify(trendnetRow)})`);
+    assert.strictEqual(ports.length, 24);
+    assert.strictEqual(ports[0].speed, '1G');
+    assert.strictEqual(ports[23].speed, '1G');
+});

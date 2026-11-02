@@ -99,6 +99,9 @@ function simulatedRandom(seed) {
  * an empty switch — an assumed switch with no ports draws nothing at all,
  * which is the empty window this whole path exists to end. */
 function simulatedShape(row) {
+    if (String(row.model || '').toUpperCase().includes('TEG-240WS') || (row.vendor === 'trendnet' && String(row.model || '').includes('240'))) {
+        return [{count: 24, speed: '1G', fibre: false, poe: false, letters: 'G'}];
+    }
     const suffix = String(row.model || '').split('-').slice(1).join('-');
     const groups = [];
     const pattern = /(\d+)([A-Za-z]+)/g;

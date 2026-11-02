@@ -66,7 +66,11 @@ async function bootSwitches() {
     // accepts: identity on this bench is serial/MAC, never an inventory slot.
     const switches = ((inventory && inventory.switches) || []).map(sw => ({...sw, id: switchKeyOf(sw)}));
     for (const sw of switches) {
-        addToggle({id: sw.id, name: sw.name || sw.host, host: sw.host, vendor: sw.vendor}, '');
+        const isForeign = !isNative(sw);
+        if (isForeign) {
+            assumedSwitches[sw.id] = sw;
+        }
+        addToggle({id: sw.id, name: sw.name || sw.host, host: sw.host, vendor: sw.vendor}, isForeign ? 'assumed' : '');
     }
 
     if (switches.length) {

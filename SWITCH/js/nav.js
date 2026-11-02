@@ -177,10 +177,10 @@ async function loadTab(tab) {
         return;
     }
 
-    // Every tab below this line is a netgear-cli question. A switch of any other
-    // vendor is described rather than queried.
+    // A foreign-vendor switch that is not assumed/simulated is described rather than queried.
+    // An assumed switch (like TRENDnet) reports to the network with simulated ports.
     const selected = document.querySelector(`.switch-toggle[data-id="${currentSwitchId}"]`);
-    if (selected && !isNative(selected)) {
+    if (selected && !isNative(selected) && !isAssumed(currentSwitchId)) {
         el.innerHTML = foreignVendorPanel(selected);
         markAssumed(el);
         return;
@@ -238,7 +238,7 @@ async function loadAllForTab(tab) {
         // what made it.
         // PLAN-507.01.
         if (sw.candidate) { html += candidateSection(sw); continue; }
-        if (!isNative(sw)) { html += foreignVendorPanel(sw); continue; }
+        if (!isNative(sw) && !isAssumed(sw.id)) { html += foreignVendorPanel(sw); continue; }
         html += `<div class="section"><h2 style="margin-bottom:10px;">${sw.name} <span style="color:#555;font-size:13px;font-weight:normal;">(${sw.host})</span>${sw.assumed ? assumedTag() : ''}</h2>`;
         try {
             if (tab === 'overview') {
