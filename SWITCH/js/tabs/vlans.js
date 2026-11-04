@@ -8,6 +8,7 @@ async function loadVlans() {
     const data = await apiCall(currentSwitchId, 'vlans');
     if (data.error) { el.innerHTML = readFailure(data); return; }
     el.innerHTML = renderVlans(data);
+    mountTables(el);
 }
 
 function renderVlans(data) {
@@ -17,20 +18,15 @@ function renderVlans(data) {
     const networks = data.networks;
     const netList = networks?.profileList || networks?.rows || [];
     if (netList.length) {
-        const vt = tableToolbar('VLANs');
-        html += `<h3>VLAN / Network Definitions (${netList.length})</h3>` + vt.html + `<div class="table-scroll"><table id="${vt.id}">`;
+        // The columns are whatever keys the switch sent for its first network.
         const keys = Object.keys(netList[0]);
-        html += '<tr>' + keys.map(k => `<th>${k}</th>`).join('') + '</tr>';
-        for (const v of netList) {
-            html += '<tr>' + keys.map(k => {
-                const val = v[k];
-                if (Array.isArray(val)) return `<td>${val.join(', ')}</td>`;
-                return `<td>${val ?? ''}</td>`;
-            }).join('') + '</tr>';
-        }
-        html += '</table></div>';
+        html += `<h3>VLAN / Network Definitions (${netList.length})</h3>` + apkTableSlot('VLANs', {
+            columns: keys.map(k => ({ key: k, label: k })),
+            rows: netList.map(v => Object.fromEntries(keys.map(k => [k, Array.isArray(v[k]) ? v[k].join(', ')
+                : (v[k] !== null && typeof v[k] === 'object' ? JSON.stringify(v[k]) : (v[k] ?? ''))]))),
+        });
     } else {
-        html += '<h3>VLANs</h3><pre style="color:#7fdbca;font-size:12px;">' + JSON.stringify(networks, null, 2) + '</pre>';
+        html += '<h3>VLANs</h3><pre style="color:#7fdbca;font-size:12px;">' + JSON.stringify(networks, null, 2).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])) + '</pre>';
     }
 
     // Port VLAN assignments from port-status
@@ -45,31 +41,25 @@ function renderVlans(data) {
             vlanPorts[profile].push(p.portName || `Port ${p.portNum}`);
         }
 
-        const vst = tableToolbar('VLAN_Summary');
-        html += `<h3 style="margin-top:20px;">VLAN / Profile Summary</h3>` + vst.html + `<div class="table-scroll"><table id="${vst.id}">`;
-        html += '<tr><th>Profile</th><th>Port Count</th><th>Ports</th></tr>';
-        for (const [profile, ports] of Object.entries(vlanPorts).sort()) {
-            html += `<tr>
-                <td><strong>${profile}</strong></td>
-                <td>${ports.length}</td>
-                <td>${ports.join(', ')}</td>
-            </tr>`;
-        }
-        html += '</table></div>';
+        html += `<h3 style="margin-top:20px;">VLAN / Profile Summary</h3>` + apkTableSlot('VLAN_Summary', {
+            columns: [
+                { key: 'profile', label: 'Profile', render: (v) => node('strong', v) },
+                { key: 'count', label: 'Port Count', type: 'number' },
+                { key: 'ports', label: 'Ports' },
+            ],
+            rows: Object.entries(vlanPorts).sort().map(([profile, ports]) => ({ profile, count: ports.length, ports: ports.join(', ') })),
+        });
 
         // Full port list
-        const ppt = tableToolbar('PortVLANs');
-        html += `<h3 style="margin-top:20px;">Port VLAN Assignments</h3>` + ppt.html + `<div class="table-scroll"><table id="${ppt.id}">`;
-        html += '<tr><th>Port</th><th>Port Name</th><th>Profile</th><th>Description</th></tr>';
-        for (const p of portRows) {
-            html += `<tr>
-                <td>${p.portNum || ''}</td>
-                <td>${p.portName || ''}</td>
-                <td><strong>${p.profileName || 'None'}</strong></td>
-                <td>${p.description || ''}</td>
-            </tr>`;
-        }
-        html += '</table></div>';
+        html += `<h3 style="margin-top:20px;">Port VLAN Assignments</h3>` + apkTableSlot('PortVLANs', {
+            columns: [
+                { key: 'portNum', label: 'Port' },
+                { key: 'portName', label: 'Port Name' },
+                { key: 'profileName', label: 'Profile', render: (v) => node('strong', v) },
+                { key: 'description', label: 'Description' },
+            ],
+            rows: portRows.map(p => ({ portNum: p.portNum || '', portName: p.portName || '', profileName: p.profileName || 'None', description: p.description || '' })),
+        });
     }
 
     return html;

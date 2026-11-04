@@ -31,6 +31,7 @@ async function loadPorts() {
         }
     }
     el.innerHTML = renderPortsTable(portData, descMap, profileMap, speedMap);
+    mountTables(el);
 }
 
 // THIS ONE STAYS RED, and that is a ruling rather than an oversight.
@@ -47,46 +48,44 @@ function renderPortsTable(data, descMap, profileMap, speedMap) {
         + '<code>switchPortConfig.unit</code>. Every managed switch has ports; '
         + 'this one reported none.</p>';
 
-    const pt = tableToolbar('Ports');
-    let html = '<h3>Port Configuration</h3>' + pt.html + `<div class="table-scroll"><table id="${pt.id}">`;
-    html += '<tr><th>Port</th><th>Name</th><th>Description</th><th>Profile / VLAN</th><th>Admin</th><th>Link</th><th>Speed</th><th>VLAN IDs</th><th>Mode</th><th>PoE</th></tr>';
-
+    const modeMap = {0: 'Access', 1: 'Trunk', 2: 'General', 3: 'Hybrid'};
+    const rows = [];
     for (const unit of units) {
         for (const slot of (unit.slot || [])) {
             for (const p of (slot.port || [])) {
-                const linkCls = p.linkState === 0 ? 'status-up' : 'status-down';
-                const linkText = p.linkState === 0 ? 'Up' : 'Down';
-                const adminText = p.adminState === 1 ? 'Enabled' : 'Disabled';
-                const poeText = p.poeIsValid === 3 ? 'Yes' : 'No';
-                const modeMap = {0: 'Access', 1: 'Trunk', 2: 'General', 3: 'Hybrid'};
-                const desc = descMap[p.portNum] || '';
-                const profile = profileMap[p.portNum] || '';
-                const speed = speedMap[p.portNum] || p.linkSpeed || '';
-                const descCls = desc ? '' : 'muted';
-                const descEsc = (desc || '').replace(/"/g, '&quot;');
-                const profEsc = (profile || '').replace(/'/g, "\\'");
-
-                html += `<tr>
-                    <td>${p.id}</td>
-                    <td>${p.portName || ''}</td>
-                    <td class="${descCls}">
-                        <span>${desc || '-'}</span>
-                        <button class="edit-btn" onclick="editPortDesc(${p.portNum}, '${descEsc}')">Edit</button>
-                    </td>
-                    <td>
-                        <span>${profile || '-'}</span>
-                        <button class="edit-btn" onclick="editPortProfile(${p.portNum}, '${profEsc}')">Edit</button>
-                    </td>
-                    <td>${adminText}</td>
-                    <td class="${linkCls}">${linkText}</td>
-                    <td>${speed}</td>
-                    <td>${(p.vlan || []).join(', ')}</td>
-                    <td>${modeMap[p.switchportMode] || p.switchportMode}</td>
-                    <td>${poeText}</td>
-                </tr>`;
+                rows.push({
+                    id: p.id,
+                    portNum: p.portNum,
+                    name: p.portName || '',
+                    desc: descMap[p.portNum] || '',
+                    profile: profileMap[p.portNum] || '',
+                    admin: p.adminState === 1 ? 'Enabled' : 'Disabled',
+                    link: p.linkState === 0 ? 'Up' : 'Down',
+                    speed: speedMap[p.portNum] || p.linkSpeed || '',
+                    vlans: (p.vlan || []).join(', '),
+                    mode: modeMap[p.switchportMode] ?? p.switchportMode,
+                    poe: p.poeIsValid === 3 ? 'Yes' : 'No',
+                });
             }
         }
     }
-    html += '</table></div>';
-    return html;
+    // The Edit buttons are Nodes with closures: the description goes to
+    // editPortDesc() as a value, never spliced into an onclick string.
+    const edit = (v, fn) => nodes(node('span', v || '-'), node('button', 'Edit', { className: 'edit-btn', onclick: fn }));
+    return '<h3>Port Configuration</h3>' + apkTableSlot('Ports', {
+        searchPlaceholder: 'Filter ports',
+        columns: [
+            { key: 'id', label: 'Port' },
+            { key: 'name', label: 'Name' },
+            { key: 'desc', label: 'Description', cellClass: (v) => (v ? '' : 'muted'), render: (v, r) => edit(v, () => editPortDesc(r.portNum, r.desc)) },
+            { key: 'profile', label: 'Profile / VLAN', render: (v, r) => edit(v, () => editPortProfile(r.portNum, r.profile)) },
+            { key: 'admin', label: 'Admin' },
+            { key: 'link', label: 'Link', cellClass: (v) => (v === 'Up' ? 'status-up' : 'status-down') },
+            { key: 'speed', label: 'Speed' },
+            { key: 'vlans', label: 'VLAN IDs' },
+            { key: 'mode', label: 'Mode' },
+            { key: 'poe', label: 'PoE' },
+        ],
+        rows,
+    });
 }

@@ -8,6 +8,7 @@ async function loadQos() {
     const data = await apiCall(currentSwitchId, 'qos');
     if (data.error) { el.innerHTML = readFailure(data); return; }
     el.innerHTML = renderQos(data);
+    mountTables(el);
 }
 
 function dscpName(code) {
@@ -88,29 +89,28 @@ function renderQos(data) {
     const networks = data.networks;
     const netList = networks?.profileList || networks?.rows || [];
     if (netList.length) {
-        const nt2 = tableToolbar('Networks');
-        html += `<h3 style="margin-top:24px;">Applied Networks (${netList.length})</h3>` + nt2.html + `<div class="table-scroll"><table id="${nt2.id}">`;
-        html += '<tr><th>ID</th><th>Name</th><th>Type</th><th>Color</th><th>VLAN</th><th>IP / Mask</th><th>Untagged Ports</th><th>Tagged Ports</th></tr>';
-        for (const n of netList) {
-            const color = n.color || '#555';
-            const vlan = n.vlans?.[0] || {};
-            const untagged = vlan.ports?.untagged || [];
-            const tagged = vlan.ports?.tagged || [];
-            const ip = vlan.routing?.ipAddr || '';
-            const mask = vlan.routing?.ipMask || '';
-            const ipStr = ip && ip !== 'N/A' ? `${ip} / ${mask}` : '<span class="muted">N/A</span>';
-            html += `<tr>
-                <td>${n.id || ''}</td>
-                <td><strong>${n.name || ''}</strong></td>
-                <td>${n.profileType || ''}</td>
-                <td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${color};vertical-align:middle;"></span> <span class="muted" style="font-size:11px;">${color}</span></td>
-                <td>${vlan.vlanId || ''}</td>
-                <td>${ipStr}</td>
-                <td style="font-size:11px;max-width:200px;">${untagged.length ? untagged.join(', ') : '<span class="muted">—</span>'}</td>
-                <td style="font-size:11px;max-width:200px;">${tagged.length ? tagged.join(', ') : '<span class="muted">—</span>'}</td>
-            </tr>`;
-        }
-        html += '</table></div>';
+        html += `<h3 style="margin-top:24px;">Applied Networks (${netList.length})</h3>` + apkTableSlot('Networks', {
+            columns: [
+                { key: 'id', label: 'ID' },
+                { key: 'name', label: 'Name', render: (v) => node('strong', v) },
+                { key: 'profileType', label: 'Type' },
+                { key: 'color', label: 'Color', render: (v) => nodes(colorSwatch(v), node('span', ' ' + v, { className: 'muted', style: { fontSize: '11px' } })) },
+                { key: 'vlanId', label: 'VLAN' },
+                { key: 'ip', label: 'IP / Mask', cellClass: (v) => (v === 'N/A' ? 'muted' : '') },
+                { key: 'untagged', label: 'Untagged Ports', cellClass: (v) => (v === '—' ? 'muted' : '') },
+                { key: 'tagged', label: 'Tagged Ports', cellClass: (v) => (v === '—' ? 'muted' : '') },
+            ],
+            rows: netList.map(n => {
+                const vlan = n.vlans?.[0] || {};
+                const ip = vlan.routing?.ipAddr || '';
+                return {
+                    id: n.id || '', name: n.name || '', profileType: n.profileType || '', color: n.color || '#555',
+                    vlanId: vlan.vlanId || '',
+                    ip: ip && ip !== 'N/A' ? `${ip} / ${vlan.routing?.ipMask || ''}` : 'N/A',
+                    untagged: dashOr(vlan.ports?.untagged), tagged: dashOr(vlan.ports?.tagged),
+                };
+            }),
+        });
     }
 
     // --- Port Profile Summary ---
@@ -125,35 +125,33 @@ function renderQos(data) {
             profilePorts[prof].push(p.portNum || p.port);
         }
 
-        const st = tableToolbar('QoS_Summary');
-        html += `<h3 style="margin-top:24px;">Profile Assignment Summary</h3>` + st.html + `<div class="table-scroll"><table id="${st.id}">`;
-        html += '<tr><th>Profile</th><th>Port Count</th><th>Ports</th></tr>';
-        for (const [prof, ports] of Object.entries(profilePorts).sort()) {
-            html += `<tr>
-                <td><strong>${prof}</strong></td>
-                <td>${ports.length}</td>
-                <td style="font-size:11px;">${ports.join(', ')}</td>
-            </tr>`;
-        }
-        html += '</table></div>';
+        html += `<h3 style="margin-top:24px;">Profile Assignment Summary</h3>` + apkTableSlot('QoS_Summary', {
+            columns: [
+                { key: 'profile', label: 'Profile', render: (v) => node('strong', v) },
+                { key: 'count', label: 'Port Count', type: 'number' },
+                { key: 'ports', label: 'Ports' },
+            ],
+            rows: Object.entries(profilePorts).sort().map(([profile, ports]) => ({ profile, count: ports.length, ports: ports.join(', ') })),
+        });
 
         // Full port table
-        const ppt = tableToolbar('PortQoS');
-        html += `<h3 style="margin-top:24px;">Port QoS Assignments</h3>` + ppt.html + `<div class="table-scroll"><table id="${ppt.id}">`;
-        html += '<tr><th>Port</th><th>Port ID</th><th>Profile</th><th>Template</th><th>Speed</th><th>STP</th><th>Flow Ctrl</th><th>Frame Size</th></tr>';
-        for (const p of portRows) {
-            html += `<tr>
-                <td>${p.portNum || ''}</td>
-                <td>${p.portStr || ''}</td>
-                <td><strong>${p.profileName || 'None'}</strong></td>
-                <td>${p.profileTemplate || ''}</td>
-                <td>${p.physicalStatus || p.speed || ''}</td>
-                <td>${p.stpMode || ''}</td>
-                <td>${p.flowControl || ''}</td>
-                <td>${p.frameSize || ''}</td>
-            </tr>`;
-        }
-        html += '</table></div>';
+        html += `<h3 style="margin-top:24px;">Port QoS Assignments</h3>` + apkTableSlot('PortQoS', {
+            columns: [
+                { key: 'portNum', label: 'Port' },
+                { key: 'portStr', label: 'Port ID' },
+                { key: 'profileName', label: 'Profile', render: (v) => node('strong', v) },
+                { key: 'profileTemplate', label: 'Template' },
+                { key: 'speed', label: 'Speed' },
+                { key: 'stpMode', label: 'STP' },
+                { key: 'flowControl', label: 'Flow Ctrl' },
+                { key: 'frameSize', label: 'Frame Size' },
+            ],
+            rows: portRows.map(p => ({
+                portNum: p.portNum || '', portStr: p.portStr || '', profileName: p.profileName || 'None',
+                profileTemplate: p.profileTemplate || '', speed: p.physicalStatus || p.speed || '',
+                stpMode: p.stpMode || '', flowControl: p.flowControl || '', frameSize: p.frameSize || '',
+            })),
+        });
     }
 
     return html;

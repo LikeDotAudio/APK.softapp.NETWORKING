@@ -8,6 +8,7 @@ async function loadPoe() {
     const data = await apiCall(currentSwitchId, 'poe');
     if (data.error) { el.innerHTML = readFailure(data); return; }
     el.innerHTML = renderPoe(data);
+    mountTables(el);
 }
 
 // AN EMPTY poePortConfig IS NOT A FAULT, AND IT USED TO DRAW RED.
@@ -49,26 +50,25 @@ function renderPoe(data) {
 
     // Active ports table
     if (active.length) {
-        const at = tableToolbar('PoE_Active');
-        html += `<h3>Active PoE Ports (${active.length})</h3>` + at.html + `<div class="table-scroll"><table id="${at.id}">`;
-        html += '<tr><th>Port</th><th>Enabled</th><th>Status</th><th>Power (W)</th><th>Class</th><th>Limit (W)</th><th>Priority</th><th>Mode</th><th>Schedule</th></tr>';
-        for (const p of active) {
-            const toggleCls = p.enable ? 'toggle-on' : 'toggle-off';
-            const toggleText = p.enable ? 'Enabled' : 'Disabled';
-            const newState = p.enable ? 0 : 1;
-            html += `<tr>
-                <td>${p.port}</td>
-                <td><button class="toggle-btn ${toggleCls}" onclick="togglePoe('${p.port}', ${newState})">${toggleText}</button></td>
-                <td class="status-up">Delivering</td>
-                <td><strong>${(p.currentPower / 100).toFixed(1)}</strong></td>
-                <td>${p.classification || '-'}</td>
-                <td>${(p.powerLimit / 1000).toFixed(1)}</td>
-                <td>${priMap[p.priority] || p.priority}</td>
-                <td>${modeMap[p.powerMode] || p.powerMode}</td>
-                <td>${p.schedule || 'None'}</td>
-            </tr>`;
-        }
-        html += '</table></div>';
+        html += `<h3>Active PoE Ports (${active.length})</h3>` + apkTableSlot('PoE_Active', {
+            columns: [
+                { key: 'port', label: 'Port' },
+                { key: 'enable', label: 'Enabled', render: poeToggle },
+                { key: 'status', label: 'Status', cellClass: () => 'status-up' },
+                { key: 'power', label: 'Power (W)', render: (v) => node('strong', v) },
+                { key: 'classification', label: 'Class' },
+                { key: 'limit', label: 'Limit (W)' },
+                { key: 'priority', label: 'Priority' },
+                { key: 'mode', label: 'Mode' },
+                { key: 'schedule', label: 'Schedule' },
+            ],
+            rows: active.map(p => ({
+                port: p.port, enable: !!p.enable, status: 'Delivering',
+                power: (p.currentPower / 100).toFixed(1), classification: p.classification || '-',
+                limit: (p.powerLimit / 1000).toFixed(1), priority: priMap[p.priority] ?? p.priority,
+                mode: modeMap[p.powerMode] ?? p.powerMode, schedule: p.schedule || 'None',
+            })),
+        });
     } else {
         // `ports` IS NOT EMPTY HERE — the `poePortConfig` read above already
         // confirmed PoE-capable ports exist. This is the SAME read, per-port
@@ -84,29 +84,32 @@ function renderPoe(data) {
     // Inactive ports - collapsible
     if (inactive.length) {
         const collapseId = 'poeInactive_' + (++tableCounter);
-        const it = tableToolbar('PoE_Inactive');
         html += `<h3 style="margin-top:24px;cursor:pointer;" onclick="document.getElementById('${collapseId}').style.display=document.getElementById('${collapseId}').style.display==='none'?'block':'none'; this.querySelector('.arrow').textContent=document.getElementById('${collapseId}').style.display==='none'?'&#9654;':'&#9660;'">
             <span class="arrow" style="font-size:12px;margin-right:6px;">&#9654;</span>Inactive / Searching Ports (${inactive.length})
         </h3>`;
-        html += `<div id="${collapseId}" style="display:none;">` + it.html + `<div class="table-scroll"><table id="${it.id}">`;
-        html += '<tr><th>Port</th><th>Enabled</th><th>Status</th><th>Priority</th><th>Mode</th><th>Schedule</th></tr>';
-        for (const p of inactive) {
-            const st = statusMap[p.status] || p.status;
-            const cls = p.status === 1 ? 'loading' : (p.status === 3 ? 'status-down' : 'muted');
-            const toggleCls = p.enable ? 'toggle-on' : 'toggle-off';
-            const toggleText = p.enable ? 'Enabled' : 'Disabled';
-            const newState = p.enable ? 0 : 1;
-            html += `<tr>
-                <td>${p.port}</td>
-                <td><button class="toggle-btn ${toggleCls}" onclick="togglePoe('${p.port}', ${newState})">${toggleText}</button></td>
-                <td class="${cls}">${st}</td>
-                <td>${priMap[p.priority] || p.priority}</td>
-                <td>${modeMap[p.powerMode] || p.powerMode}</td>
-                <td>${p.schedule || 'None'}</td>
-            </tr>`;
-        }
-        html += '</table></div></div>';
+        html += `<div id="${collapseId}" style="display:none;">` + apkTableSlot('PoE_Inactive', {
+            columns: [
+                { key: 'port', label: 'Port' },
+                { key: 'enable', label: 'Enabled', render: poeToggle },
+                { key: 'status', label: 'Status', cellClass: (v, r) => (r.code === 1 ? 'loading' : (r.code === 3 ? 'status-down' : 'muted')) },
+                { key: 'priority', label: 'Priority' },
+                { key: 'mode', label: 'Mode' },
+                { key: 'schedule', label: 'Schedule' },
+            ],
+            rows: inactive.map(p => ({
+                port: p.port, enable: !!p.enable, code: p.status, status: statusMap[p.status] ?? p.status,
+                priority: priMap[p.priority] ?? p.priority, mode: modeMap[p.powerMode] ?? p.powerMode, schedule: p.schedule || 'None',
+            })),
+        }) + '</div>';
     }
 
     return html;
+}
+
+// The Enabled cell: a toggle whose click asks togglePoe() for the other state.
+function poeToggle(on, row) {
+    return node('button', on ? 'Enabled' : 'Disabled', {
+        className: 'toggle-btn ' + (on ? 'toggle-on' : 'toggle-off'),
+        onclick: () => togglePoe(String(row.port), on ? 0 : 1),
+    });
 }

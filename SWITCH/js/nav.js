@@ -229,6 +229,8 @@ async function loadAllForTab(tab) {
     }
 
     for (const sw of switches) {
+        // Each switch's tables are named for it: APKTable.get('switch-ports-<id>').
+        setTableScope(sw.id);
         // A CANDIDATE IS NOT A FOREIGN-VENDOR ROW, and it is asked first because
         // the branch below is the one that gets it wrong: a candidate's vendor
         // is `unknown`, so `!isNative` is true and it used to be drawn with a
@@ -279,5 +281,7 @@ async function loadAllForTab(tab) {
         } catch (e) { html += `<p class="error">${e.message}</p>`; }
         html += '</div>';
     }
+    setTableScope('');
     el.innerHTML = html;
+    mountTables(el);
 }

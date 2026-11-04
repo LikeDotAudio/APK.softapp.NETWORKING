@@ -25,6 +25,7 @@ async function loadPushLog() {
 
     const [vendor, mib] = await Promise.all([loadVendorPushLog(), loadMibPushLog()]);
     el.innerHTML = renderPushLog(vendor, mib, simulatedPushes);
+    mountTables(el);
 }
 
 async function fetchEntries(url) {
@@ -85,31 +86,31 @@ function renderPushLog(vendor, mib, simulated) {
     const notes = vendorNote + mibNote + simNote;
     if (!entries.length) return '<h3>Push Log</h3>' + notes + '<p class="muted">No pushes recorded yet</p>';
 
-    const plt = tableToolbar('PushLog');
-    let html = `<h3>Push Log (${entries.length} entries)</h3>` + notes + plt.html + `<div class="table-scroll"><table id="${plt.id}">`;
-    html += '<tr><th>Time</th><th>Path</th><th>Switch</th><th>Endpoint</th><th>Old Value</th><th>New Value</th><th>Read Back</th><th>Result</th></tr>';
-
-    const pre = (v, color) => `<pre style="font-size:11px;color:${color};max-width:200px;overflow:auto;margin:0;">${pushLogEsc(JSON.stringify(v, null, 1) ?? '')}</pre>`;
-    const sorted = [...entries].reverse();
-    for (const e of sorted) {
-        const time = new Date(e.timestamp).toLocaleString();
-        const resCls = e.result === 'success' ? 'status-up'
-            : (e.result === 'simulated' ? 'muted' : 'status-down');
-        const path = e._source === 'mib' ? `MIB (SNMP${e.via ? ', ' + pushLogEsc(e.via) : ''})`
-            : (e._source === 'simulated' ? 'simulated' : 'vendor');
-        const sw = e.switch_id == null || e.switch_id === ''
-            ? pushLogEsc(e.switch_host) : `${pushLogEsc(e.switch_host)} (${pushLogEsc(e.switch_id)})`;
-        html += `<tr>
-            <td>${time}</td>
-            <td>${path}</td>
-            <td>${sw}</td>
-            <td style="font-family:monospace;font-size:11px;">${pushLogEsc(e.endpoint)}</td>
-            <td>${pre(e.old_value, '#888')}</td>
-            <td>${pre(e.new_value, '#7fdbca')}</td>
-            <td>${e.read_back === undefined ? '' : pre(e.read_back, '#7fdbca')}</td>
-            <td class="${resCls}">${pushLogEsc(e.result)}</td>
-        </tr>`;
-    }
-    html += '</table></div>';
+    // Values are kept as their JSON text, so filter and CSV see what the cell shows.
+    const json = (v) => (v === undefined ? undefined : (JSON.stringify(v, null, 1) ?? ''));
+    const pre = (color) => (v) => v === undefined ? ''
+        : node('pre', v, { style: { fontSize: '11px', color, maxWidth: '200px', overflow: 'auto', margin: '0' } });
+    let html = `<h3>Push Log (${entries.length} entries)</h3>` + notes + apkTableSlot('PushLog', {
+        searchPlaceholder: 'Filter pushes',
+        columns: [
+            { key: 'time', label: 'Time' },
+            { key: 'path', label: 'Path' },
+            { key: 'sw', label: 'Switch' },
+            { key: 'endpoint', label: 'Endpoint', mono: true },
+            { key: 'old_value', label: 'Old Value', render: pre('#888') },
+            { key: 'new_value', label: 'New Value', render: pre('#7fdbca') },
+            { key: 'read_back', label: 'Read Back', render: pre('#7fdbca') },
+            { key: 'result', label: 'Result', cellClass: (v) => (v === 'success' ? 'status-up' : (v === 'simulated' ? 'muted' : 'status-down')) },
+        ],
+        // Newest first.
+        rows: [...entries].reverse().map(e => ({
+            time: new Date(e.timestamp).toLocaleString(),
+            path: e._source === 'mib' ? `MIB (SNMP${e.via ? ', ' + e.via : ''})` : (e._source === 'simulated' ? 'simulated' : 'vendor'),
+            sw: e.switch_id == null || e.switch_id === '' ? String(e.switch_host ?? '') : `${e.switch_host} (${e.switch_id})`,
+            endpoint: e.endpoint ?? '',
+            old_value: json(e.old_value), new_value: json(e.new_value), read_back: json(e.read_back),
+            result: e.result ?? '',
+        })),
+    });
     return html;
 }

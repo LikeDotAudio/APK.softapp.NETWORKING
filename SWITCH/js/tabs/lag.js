@@ -8,6 +8,7 @@ async function loadLag() {
     const data = await apiCall(currentSwitchId, 'lag');
     if (data.error) { el.innerHTML = readFailure(data); return; }
     el.innerHTML = renderLag(data);
+    mountTables(el);
 }
 
 // AN EMPTY switchConfigLagGroup IS SOMETHING ANSWERED, NOT SOMETHING UNKNOWN.
@@ -24,33 +25,42 @@ function renderLag(data) {
     const lagModeMap = {1: 'Static', 2: 'LACP Passive', 3: 'LACP Active'};
     const balanceMap = {1: 'Src/Dst MAC', 2: 'Src/Dst IP', 3: 'Src/Dst MAC+IP'};
 
-    const lt = tableToolbar('LAG');
     let html = `<h3>Link Aggregation Groups (${active.length} active / ${lags.length} total)</h3>`;
 
     if (active.length) {
-        html += lt.html + `<table id="${lt.id}"><tr><th>LAG</th><th>Name</th><th>Mode</th><th>Members</th><th>Balance</th><th>VLAN</th><th>Trunk</th><th>Static</th></tr>`;
-        for (const l of active) {
-            html += `<tr>
-                <td class="status-up">ch${l.groupId}</td>
-                <td><strong>${l.name}</strong></td>
-                <td>${lagModeMap[l.lagMode] || l.lagMode}</td>
-                <td>${(l.memberName || []).join(', ')}</td>
-                <td>${balanceMap[l.balanceMode] || l.balanceMode}</td>
-                <td>${l.vlanId}</td>
-                <td>${l.trunkMode ? 'Yes' : 'No'}</td>
-                <td>${l.staticMode ? 'Yes' : 'No'}</td>
-            </tr>`;
-        }
-        html += '</table>';
+        html += apkTableSlot('LAG', {
+            columns: [
+                { key: 'lag', label: 'LAG', cellClass: () => 'status-up' },
+                { key: 'name', label: 'Name', render: (v) => node('strong', v) },
+                { key: 'mode', label: 'Mode' },
+                { key: 'members', label: 'Members' },
+                { key: 'balance', label: 'Balance' },
+                { key: 'vlan', label: 'VLAN' },
+                { key: 'trunk', label: 'Trunk' },
+                { key: 'static', label: 'Static' },
+            ],
+            rows: active.map(l => ({
+                lag: 'ch' + l.groupId,
+                name: l.name,
+                mode: lagModeMap[l.lagMode] || l.lagMode,
+                members: (l.memberName || []).join(', '),
+                balance: balanceMap[l.balanceMode] || l.balanceMode,
+                vlan: l.vlanId,
+                trunk: l.trunkMode ? 'Yes' : 'No',
+                static: l.staticMode ? 'Yes' : 'No',
+            })),
+        });
     }
 
     if (empty.length) {
         html += '<details style="margin-top:15px;"><summary style="cursor:pointer;color:#888;">Empty LAG groups (' + empty.length + ')</summary>';
-        html += '<table><tr><th>LAG</th><th>Name</th><th>Mode</th></tr>';
-        for (const l of empty) {
-            html += `<tr class="muted"><td>ch${l.groupId}</td><td>${l.name}</td><td>${lagModeMap[l.lagMode] || l.lagMode}</td></tr>`;
-        }
-        html += '</table></details>';
+        html += apkTableSlot('LAG_Empty', {
+            toolbar: false,
+            rowClass: () => 'muted',
+            columns: [{ key: 'lag', label: 'LAG' }, { key: 'name', label: 'Name' }, { key: 'mode', label: 'Mode' }],
+            rows: empty.map(l => ({ lag: 'ch' + l.groupId, name: l.name, mode: lagModeMap[l.lagMode] || l.lagMode })),
+        });
+        html += '</details>';
     }
     return html;
 }

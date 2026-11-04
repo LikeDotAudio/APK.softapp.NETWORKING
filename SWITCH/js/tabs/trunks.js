@@ -11,6 +11,7 @@ async function loadTrunks() {
     ]);
     if (vlanData.error) { el.innerHTML = readFailure(vlanData); return; }
     el.innerHTML = renderTrunks(vlanData, lagData);
+    mountTables(el);
 }
 
 function renderTrunks(vlanData, lagData) {
@@ -59,22 +60,22 @@ function renderTrunks(vlanData, lagData) {
     }
 
     // Summary table
-    const st = tableToolbar('Trunks');
-    html += `<h3>Trunk Ports (${trunks.length})</h3>` + st.html + `<div class="table-scroll"><table id="${st.id}">`;
-    html += '<tr><th>Port</th><th>Name</th><th>Tagged VLANs</th><th>Untagged VLAN</th><th>Total VLANs</th></tr>';
-    for (const [portId, data] of trunks) {
-        const portName = lagNameMap[Number(portId)] || `Port ${portId}`;
-        const taggedStr = data.tagged.map(v => v.vlanId).join(', ');
-        const untaggedStr = data.untagged.map(v => v.vlanId).join(', ') || '<span class="muted">-</span>';
-        html += `<tr>
-            <td>${portId}</td>
-            <td><strong>${portName}</strong></td>
-            <td>${taggedStr}</td>
-            <td>${untaggedStr}</td>
-            <td>${data.tagged.length + data.untagged.length}</td>
-        </tr>`;
-    }
-    html += '</table></div>';
+    html += `<h3>Trunk Ports (${trunks.length})</h3>` + apkTableSlot('Trunks', {
+        columns: [
+            { key: 'port', label: 'Port' },
+            { key: 'name', label: 'Name', render: (v) => node('strong', v) },
+            { key: 'tagged', label: 'Tagged VLANs' },
+            { key: 'untagged', label: 'Untagged VLAN', cellClass: (v) => (v === '—' ? 'muted' : '') },
+            { key: 'total', label: 'Total VLANs', type: 'number' },
+        ],
+        rows: trunks.map(([portId, data]) => ({
+            port: portId,
+            name: lagNameMap[Number(portId)] || `Port ${portId}`,
+            tagged: data.tagged.map(v => v.vlanId).join(', '),
+            untagged: dashOr(data.untagged.map(v => v.vlanId)),
+            total: data.tagged.length + data.untagged.length,
+        })),
+    });
 
     // Detailed cards per trunk port
     html += `<h3 style="margin-top:24px;">Trunk Details</h3>`;
@@ -103,25 +104,25 @@ function renderTrunks(vlanData, lagData) {
     html += '</div>';
 
     // Full VLAN-to-port membership table
-    const vt = tableToolbar('VLAN_Membership');
-    html += `<h3 style="margin-top:24px;">VLAN Membership</h3>` + vt.html + `<div class="table-scroll"><table id="${vt.id}">`;
-    html += '<tr><th>VLAN ID</th><th>Network Name</th><th>Color</th><th>Untagged Ports</th><th>Tagged Ports</th></tr>';
+    const membership = [];
     for (const net of networks) {
         for (const v of (net.vlans || [])) {
             const untagged = v.ports?.untagged || [];
             const tagged = v.ports?.tagged || [];
             if (!untagged.length && !tagged.length) continue;
-            const color = net.color || '#555';
-            html += `<tr>
-                <td>${v.vlanId || ''}</td>
-                <td><strong>${net.name || ''}</strong></td>
-                <td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${color};vertical-align:middle;"></span></td>
-                <td style="font-size:11px;">${untagged.length ? untagged.join(', ') : '<span class="muted">-</span>'}</td>
-                <td style="font-size:11px;">${tagged.length ? tagged.join(', ') : '<span class="muted">-</span>'}</td>
-            </tr>`;
+            membership.push({ vlanId: v.vlanId || '', name: net.name || '', color: net.color || '#555', untagged: dashOr(untagged), tagged: dashOr(tagged) });
         }
     }
-    html += '</table></div>';
+    html += `<h3 style="margin-top:24px;">VLAN Membership</h3>` + apkTableSlot('VLAN_Membership', {
+        columns: [
+            { key: 'vlanId', label: 'VLAN ID' },
+            { key: 'name', label: 'Network Name', render: (v) => node('strong', v) },
+            { key: 'color', label: 'Color', render: colorSwatch },
+            { key: 'untagged', label: 'Untagged Ports', cellClass: (v) => (v === '—' ? 'muted' : '') },
+            { key: 'tagged', label: 'Tagged Ports', cellClass: (v) => (v === '—' ? 'muted' : '') },
+        ],
+        rows: membership,
+    });
 
     return html;
 }

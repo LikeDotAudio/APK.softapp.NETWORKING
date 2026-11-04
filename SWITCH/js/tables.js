@@ -33,7 +33,7 @@ function haveSheetJs() {
     return typeof XLSX !== 'undefined';
 }
 
-// Rows out of a <table>, header included — the shape both writers below want.
+// Rows out of a drawn table element (an APKTable), header included — the shape both writers below want.
 function tableRows(table) {
     return [...table.querySelectorAll('tr')].map(row =>
         [...row.querySelectorAll('th, td')].map(c =>
@@ -148,4 +148,77 @@ function allModeToolbar(tabName) {
         <button onclick="copyAllTables(this)">Copy All</button>
         <button onclick="exportAllTables('${tabName}')">Export All</button>
     </div>`;
+}
+
+// THE ONE TABLE (ROAD-3494). Every table on this page is an APKTable
+// (vendor/apk-table, held to /FrontEnd/shared by check.sh webshared), so any
+// script reaches it as APKTable.get('switch-ports') — or, in All Switches mode,
+// APKTable.get('switch-ports-<switch id>'). The tabs still build an HTML string;
+// a table in it is a slot, and mountTables() turns every slot into a table once
+// the string is in the page. Cells are text or Nodes, never HTML: the switch's
+// own strings (port descriptions, LLDP system names) cannot inject markup.
+const pendingTables = [];
+let tableScope = '';
+
+function setTableScope(scope) { tableScope = scope == null ? '' : String(scope); }
+
+function apkTableId(name) {
+    const base = 'switch-' + String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return tableScope ? base + '-' + tableScope.replace(/[^A-Za-z0-9_-]/g, '_') : base;
+}
+
+// A table in an HTML string: the .xlsx Export button, then the slot.
+function apkTableSlot(name, spec) {
+    const id = apkTableId(name);
+    const domId = 'tbl_' + (++tableCounter);
+    pendingTables.push(Object.assign({ id, domId }, spec));
+    return `<div class="table-toolbar"><button onclick="exportTable('${domId}', '${name}')" title="Download as .xlsx (CSV when SheetJS is absent)">Export</button></div>`
+        + `<div class="apk-table-host" data-apk-slot="${id}"></div>`;
+}
+
+// Every slot under `root` becomes its APKTable. Called right after the string
+// that holds the slots is written; a slot whose string never landed is dropped.
+function mountTables(root) {
+    const specs = pendingTables.splice(0);
+    const T = typeof APKTable !== 'undefined' ? APKTable : (typeof window !== 'undefined' ? window.APKTable : null);
+    if (!T || !root) return [];
+    const made = [];
+    for (const spec of specs) {
+        const host = root.querySelector(`[data-apk-slot="${spec.id}"]`);
+        if (!host) continue;
+        const { domId, ...opts } = spec;
+        const handle = T.create(host, Object.assign({ editable: false }, opts));
+        handle.el.id = domId;   // exportTable() and collectAllTables() find it by id / tag
+        made.push(handle);
+    }
+    return made;
+}
+
+// A cell Node: node('strong', 'text'), node('button', 'Edit', {className, onclick}).
+function node(tag, text, props) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = String(text);
+    if (props) for (const k of Object.keys(props)) {
+        if (k === 'style') Object.assign(e.style, props.style);
+        else e[k] = props[k];
+    }
+    return e;
+}
+
+// A row of a few Nodes in one cell.
+function nodes(...children) {
+    const span = document.createElement('span');
+    for (const c of children) if (c) span.appendChild(c);
+    return span;
+}
+
+// The em-dash placeholder grey (PLAN-860.01) for an empty list cell.
+function dashOr(list, sep) {
+    return list && list.length ? list.join(sep || ', ') : '—';
+}
+
+// A network's colour as a 14 px swatch. The colour is a style value set
+// through the DOM, so a switch cannot hand this page markup through it.
+function colorSwatch(color) {
+    return node('span', null, { title: String(color), style: { display: 'inline-block', width: '14px', height: '14px', borderRadius: '3px', background: String(color), verticalAlign: 'middle' } });
 }

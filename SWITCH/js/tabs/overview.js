@@ -8,6 +8,7 @@ async function loadOverview() {
     const data = await apiCall(currentSwitchId, 'device-info');
     if (data.error) { el.innerHTML = readFailure(data); return; }
     el.innerHTML = renderDeviceInfo(data);
+    mountTables(el);
 }
 
 // THIS ONE STAYS RED TOO, and it now names the read.
@@ -39,22 +40,27 @@ function renderDeviceInfo(data) {
 
     const sensors = info.sensor?.[0]?.details;
     if (sensors?.length) {
-        const st = tableToolbar('Sensors');
-        html += '<h3 style="margin-top:15px;">Sensors</h3>' + st.html;
-        html += `<table id="${st.id}"><tr><th>Sensor</th><th>Temp (C)</th><th>Max (C)</th></tr>`;
-        sensors.forEach(s => {
-            const cls = s.temp > s.maxTemp * 0.85 ? 'error' : 'status-up';
-            html += `<tr><td>${s.desc}</td><td class="${cls}">${s.temp}</td><td>${s.maxTemp}</td></tr>`;
+        html += '<h3 style="margin-top:15px;">Sensors</h3>' + apkTableSlot('Sensors', {
+            toolbar: false,
+            columns: [
+                { key: 'desc', label: 'Sensor' },
+                { key: 'temp', label: 'Temp (C)', cellClass: (v, s) => (s.temp > s.maxTemp * 0.85 ? 'error' : 'status-up') },
+                { key: 'maxTemp', label: 'Max (C)' },
+            ],
+            rows: sensors.map(s => ({ desc: s.desc, temp: s.temp, maxTemp: s.maxTemp })),
         });
-        html += '</table>';
     }
     const fans = info.fan?.[0]?.details;
     if (fans?.length) {
-        const ft = tableToolbar('Fans');
-        html += '<h3 style="margin-top:15px;">Fans</h3>' + ft.html;
-        html += `<table id="${ft.id}"><tr><th>Fan</th><th>RPM</th><th>Duty %</th></tr>`;
-        fans.forEach(f => html += `<tr><td>${f.desc}</td><td class="status-up">${f.speed}</td><td>${f.dutyLevel}</td></tr>`);
-        html += '</table>';
+        html += '<h3 style="margin-top:15px;">Fans</h3>' + apkTableSlot('Fans', {
+            toolbar: false,
+            columns: [
+                { key: 'desc', label: 'Fan' },
+                { key: 'speed', label: 'RPM', cellClass: () => 'status-up' },
+                { key: 'dutyLevel', label: 'Duty %' },
+            ],
+            rows: fans.map(f => ({ desc: f.desc, speed: f.speed, dutyLevel: f.dutyLevel })),
+        });
     }
     return html;
 }

@@ -141,7 +141,8 @@ async function runSearch() {
     renderSearchResults(query, unique, skipped, mib.unread);
 }
 
-// Written as text: MIB values come off the switch and are not markup.
+// Written as text: MIB values come off the switch and are not markup. The
+// results table is an APKTable (text cells); this is for the query in the heading.
 function searchText(v) {
     const d = document.createElement('div');
     d.textContent = v == null ? '' : String(v);
@@ -166,30 +167,33 @@ function renderSearchResults(query, results, skipped, mibUnread = 0) {
             : '';
 
     if (!results.length) {
-        el.innerHTML = `<h3>Search: "${query}"</h3><p class="muted" style="margin-top:10px;">No results found</p>${note}`;
+        el.innerHTML = `<h3>Search: "${searchText(query)}"</h3><p class="muted" style="margin-top:10px;">No results found</p>${note}`;
         return;
     }
 
-    const st = tableToolbar('SearchResults');
-    let html = `<h3>Search: "${query}" (${results.length} results)</h3>${note}`;
-    html += st.html + `<div class="table-scroll"><table id="${st.id}">`;
-    html += '<tr><th>Switch</th><th>Type</th><th>Port</th><th>Details</th><th>Source</th><th></th></tr>';
-
-    for (const r of results) {
-        const typeCls = r.type === 'Neighbor' ? 'status-up' : (r.type === 'VLAN' ? '' : '');
-        const go = `goToResult('${r.switchId}','${r.tab}'${r.mibSection != null ? `,${Number(r.mibSection)}` : ''})`;
-        const text = r.tab === 'mib' ? searchText : (v) => v;
-        html += `<tr class="search-result-row" ondblclick="${go}">
-            <td><strong>${r.switchName}</strong></td>
-            <td class="${typeCls}">${r.type}</td>
-            <td>${text(r.port)}</td>
-            <td>${text(r.detail)}</td>
-            <td class="muted">${text(r.source)}</td>
-            <td><button class="edit-btn" onclick="${go}">View</button></td>
-        </tr>`;
-    }
-    html += '</table></div>';
+    const go = (r) => () => goToResult(r.switchId, r.tab, r.mibSection != null ? Number(r.mibSection) : undefined);
+    let html = `<h3>Search: "${searchText(query)}" (${results.length} results)</h3>${note}`;
+    html += apkTableSlot('SearchResults', {
+        columns: [
+            { key: 'switchName', label: 'Switch', render: (v) => node('strong', v) },
+            { key: 'type', label: 'Type', cellClass: (v) => (v === 'Neighbor' ? 'status-up' : '') },
+            { key: 'port', label: 'Port' },
+            { key: 'detail', label: 'Details' },
+            { key: 'source', label: 'Source', cellClass: () => 'muted' },
+            { key: 'view', label: '', render: (v, r) => node('button', 'View', { className: 'edit-btn', onclick: go(r) }) },
+        ],
+        rows: results.map(r => ({
+            switchId: r.switchId, tab: r.tab, mibSection: r.mibSection, switchName: r.switchName, type: r.type,
+            port: r.port ?? '', detail: r.detail ?? '', source: r.source ?? '', view: '',   // text cells: never markup
+        })),
+    });
     el.innerHTML = html;
+    // A double click on a row goes there, as the row's ondblclick did.
+    const [results$] = mountTables(el);
+    if (results$) results$.el.addEventListener('dblclick', (e) => {
+        const tr = e.target.closest && e.target.closest('tr[data-index]');
+        if (tr) go(results$.rows()[Number(tr.getAttribute('data-index'))])();
+    });
 }
 
 function goToResult(switchId, tab, section) {

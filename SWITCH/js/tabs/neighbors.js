@@ -8,6 +8,7 @@ async function loadNeighbors() {
     const data = await apiCall(currentSwitchId, 'neighbors');
     if (data.error) { el.innerHTML = readFailure(data); return; }
     el.innerHTML = renderNeighbors(data);
+    mountTables(el);
 }
 
 async function flushArpTable() {
@@ -48,24 +49,24 @@ function renderNeighbors(data) {
         <button class="btn btn-sm btn-danger" onclick="flushArpTable()">Flush ARP Table</button>
     </div>`;
 
-    const nt = tableToolbar('Neighbors');
-    html += nt.html + `<div class="table-scroll"><table id="${nt.id}">`;
-    html += '<tr><th>Port</th><th>Port Name</th><th>MAC Address</th><th>IP Address</th><th>Hostname</th><th>Source</th><th>Remote Port</th><th>System Description</th></tr>';
-
-    const sorted = [...rows].sort((a, b) => a.portNum - b.portNum);
-    for (const n of sorted) {
-        const srcCls = n.source === 'lldp' ? 'status-up' : 'muted';
-        html += `<tr>
-            <td>${n.port}</td>
-            <td>${n.portName || ''}</td>
-            <td style="font-family:monospace">${n.hostMacAddress || ''}</td>
-            <td>${n.hostIpAddress || ''}</td>
-            <td>${n.hostName || ''}</td>
-            <td class="${srcCls}">${n.source || ''}</td>
-            <td>${n.remotePortId || ''}</td>
-            <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(n.systemDescription||'').replace(/"/g,'&quot;')}">${n.systemDescription || ''}</td>
-        </tr>`;
-    }
-    html += '</table></div>';
+    html += apkTableSlot('Neighbors', {
+        searchPlaceholder: 'Filter neighbors (MAC, IP, hostname…)',
+        columns: [
+            { key: 'port', label: 'Port' },
+            { key: 'portName', label: 'Port Name' },
+            { key: 'hostMacAddress', label: 'MAC Address', mono: true },
+            { key: 'hostIpAddress', label: 'IP Address' },
+            { key: 'hostName', label: 'Hostname' },
+            { key: 'source', label: 'Source', cellClass: (v) => (v === 'lldp' ? 'status-up' : 'muted') },
+            { key: 'remotePortId', label: 'Remote Port' },
+            { key: 'systemDescription', label: 'System Description',
+              render: (v) => node('span', v, { title: v, style: { display: 'inline-block', maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }) },
+        ],
+        rows: [...rows].sort((a, b) => a.portNum - b.portNum).map(n => ({
+            port: n.port, portNum: n.portNum, portName: n.portName || '', hostMacAddress: n.hostMacAddress || '',
+            hostIpAddress: n.hostIpAddress || '', hostName: n.hostName || '', source: n.source || '',
+            remotePortId: n.remotePortId || '', systemDescription: n.systemDescription || '',
+        })),
+    });
     return html;
 }
