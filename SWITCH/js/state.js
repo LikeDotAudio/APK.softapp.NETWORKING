@@ -2,7 +2,7 @@
 // MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 // Global application state, and the one address every request is built from.
 //
-// UPSTREAM SERVED THIS ITSELF. The Flask app in oneDiversifiedAnthony/netgear-cli
+// UPSTREAM SERVED THIS ITSELF. The Flask app in upstream/netgear-cli
 // answered `/api/switches` and `/api/pushlog` at the web root. Here the page is
 // a window in APK:OS, served by APK:OS/server.py alongside forty other displays,
 // and a root-level `/api/switches` in that server would be a name nothing else
