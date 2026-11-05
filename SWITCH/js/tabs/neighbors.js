@@ -16,7 +16,7 @@ async function flushArpTable() {
         { flush: true },
         {},
         'Flush ARP table to clear stale entries');
-    if (result.error) { showStatus('Error: ' + result.error, true); return; }
+    if (result.error) { showPushProblem(result, 'Flush ARP table', flushArpTable); return; }
     showStatus('ARP table flushed — refreshing neighbors...', false);
     delete cache[currentSwitchId + ':neighbors'];
     setTimeout(() => loadTab('neighbors'), 2000);

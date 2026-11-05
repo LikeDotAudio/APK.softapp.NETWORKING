@@ -271,7 +271,12 @@ async function addSwitch() {
         model: document.getElementById('newModel').value,
         location: document.getElementById('newLocation').value,
     };
-    if (!data.host) { alert('Host/IP is required'); return; }
+    if (!data.host) {
+        if (window.APKSoftapp) APKSoftapp.showProblem('bad_input', {subject: 'Add Switch', detail: 'Host/IP is required',
+            fix: ['Type the switch\'s address in Host/IP (e.g. 10.201.100.164), then press Add Switch again.']});
+        else alert('Host/IP is required');
+        return;
+    }
     // THE INVENTORY IS WRITTEN BY THE SERVER, so this is one of the two things
     // on the page that genuinely needs one. Said plainly instead of reloading
     // onto the same window: a page that appears to accept a switch and forgets
@@ -281,10 +286,12 @@ async function addSwitch() {
         resp = await fetch(`${API_BASE}/switches`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
         if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
     } catch (err) {
-        alert(`No server answered ${API_BASE}/switches (${err.message}).\n\n`
-            + `This page is being served without APK:OS/server.py behind it, so the `
+        const why = `This page is being served without APK:OS/server.py behind it, so the `
             + `inventory cannot be written from here. Add the row to `
-            + `${ASSUMED_INVENTORY} and commit it, or open this display on the server.`);
+            + `${ASSUMED_INVENTORY} and commit it, or open this display on the server.`;
+        if (window.APKSoftapp) APKSoftapp.showProblem('save_failed', {subject: 'Add Switch',
+            detail: `No server answered ${API_BASE}/switches (${err.message}).`, fix: [why], onRetry: addSwitch});
+        else alert(`No server answered ${API_BASE}/switches (${err.message}).\n\n` + why);
         return;
     }
     location.reload();
@@ -296,9 +303,11 @@ async function deleteSwitch(switchId) {
         const resp = await fetch(`${API_BASE}/switches/${switchId}`, {method: 'DELETE'});
         if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
     } catch (err) {
-        alert(`No server answered ${API_BASE}/switches (${err.message}).\n\n`
-            + `The inventory is a tracked file and only the server writes it; `
-            + `remove the row from ${ASSUMED_INVENTORY} instead.`);
+        const why = `The inventory is a tracked file and only the server writes it; `
+            + `remove the row from ${ASSUMED_INVENTORY} instead.`;
+        if (window.APKSoftapp) APKSoftapp.showProblem('save_failed', {subject: 'Remove switch',
+            detail: `No server answered ${API_BASE}/switches (${err.message}).`, fix: [why]});
+        else alert(`No server answered ${API_BASE}/switches (${err.message}).\n\n` + why);
         return;
     }
     location.reload();

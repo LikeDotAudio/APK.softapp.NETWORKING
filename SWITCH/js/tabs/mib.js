@@ -86,9 +86,12 @@ async function loadMib() {
         await mibLoadSchema();
     } catch (e) {
         el.innerHTML = '';
-        el.append(mibEl('p', {className: 'error',
-            textContent: `The switch engine did not answer at ${SNMP_BASE}api/schema: ${e.message}. `
-                + 'It is PLUGIN.SNMP (container Plugin-SNMP); this tab has nothing to draw without it.'}));
+        const msg = `The switch engine did not answer at ${SNMP_BASE}api/schema: ${e.message}. `
+            + 'It is PLUGIN.SNMP (container Plugin-SNMP); this tab has nothing to draw without it.';
+        const slot = mibEl('p', {className: 'error', textContent: msg});
+        el.append(slot);
+        if (window.APKSoftapp) APKSoftapp.showProblem('plugin_down', {into: slot, subject: 'PLUGIN.SNMP', detail: msg,
+            fix: ['Start the Plugin-SNMP container (DockTor, or up-stack.sh for its pod).'], onRetry: loadMib});
         return;
     }
     if (allMode) renderMibAll(el); else renderMibShell(el);
@@ -316,6 +319,11 @@ async function mibSet(f, oid, was, value, revert, host) {
         alert(`Saved ${f.label} — the switch now reads ${r.value}`);
     } catch (e) {
         revert();
-        alert(`Set failed: ${e.message}`);
+        if (window.APKSoftapp) {
+            APKSoftapp.showProblem('control_rejected', {subject: `${f.label} on ${host || 'the engine default switch'}`,
+                detail: `Set failed: ${e.message}`,
+                fix: ['Check the setting is writable on this switch (the engine refuses read-only OIDs).',
+                    'Open the Push Log tab: the engine logged this attempt and what the switch said.']});
+        } else alert(`Set failed: ${e.message}`);
     }
 }

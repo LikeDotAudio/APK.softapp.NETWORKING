@@ -278,7 +278,7 @@ async function loadAllForTab(tab) {
                 const data = await apiCall(sw.id, 'qos');
                 html += data.error ? readFailure(data) : renderQos(data);
             }
-        } catch (e) { html += `<p class="error">${e.message}</p>`; }
+        } catch (e) { html += readFailure({error: e && e.message ? e.message : String(e), problem: 'script_error'}); }
         html += '</div>';
     }
     setTableScope('');

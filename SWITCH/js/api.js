@@ -50,10 +50,23 @@ async function apiCall(switchId, action) {
             : `the agent cannot log into ${busHostOf(switchId)}`)
         : 'no netgear-agent is publishing this switch');
 
-    const resp = await fetch(`${API_BASE}/switches/${switchId}/${action}`, {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
-    });
-    const data = await resp.json();
+    // Never a throw into the tab: a server that is down, a reply that is an
+    // HTML error page, a 5xx with no body — each is an {error, problem} the tab
+    // draws through readFailure (js/utils.js), with what to do next.
+    let resp;
+    try {
+        resp = await fetch(`${API_BASE}/switches/${switchId}/${action}`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+        });
+    } catch (err) {
+        return {error: `${API_BASE} did not answer: ${err && err.message ? err.message : err}`, problem: 'fetch_failed'};
+    }
+    let data;
+    try { data = await resp.json(); }
+    catch (err) { data = {error: `${API_BASE}/switches/…/${action} answered HTTP ${resp.status} and the reply was not JSON`, problem: 'bad_json'}; }
+    if (!data || typeof data !== 'object') data = {error: `${action}: an empty reply (HTTP ${resp.status})`, problem: 'bad_json'};
+    if (resp.ok === false && !data.error) data = {...data, error: `${action}: HTTP ${resp.status} ${resp.statusText || ''}`.trim(),
+        problem: resp.status === 404 ? 'http_not_found' : resp.status === 403 ? 'http_forbidden' : 'http_server_error'};
     if (!data.error) cache[key] = data;
     return data;
 }

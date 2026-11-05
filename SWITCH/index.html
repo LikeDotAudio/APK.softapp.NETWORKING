@@ -36,6 +36,9 @@
     <!-- THE ONE TABLE (FrontEnd/shared/apk-table.*, vendored; check.sh webshared). Every
          table on this page is an APKTable: APKTable.all() / APKTable.get('switch-ports'). -->
     <link rel="stylesheet" href="vendor/apk-table/apk-table.css">
+    <!-- THE SDK (vendored; check.sh webshared): ? help (F1), problem cards with a way back. -->
+    <script src="vendor/apk-contracts/apk-contracts.global.js"></script>
+    <script src="vendor/apk-softapp/apk-softapp.js"></script>
     <script src="vendor/apk-table/apk-table.js"></script>
     <!--
         SheetJS is the .xlsx writer, and it is OPTIONAL. It is VENDORED beside
@@ -191,5 +194,8 @@
 
     <!-- The switch toggles, and the first selection -->
     <script src="js/boot.js"></script>
+
+    <!-- What this page reads, writes and lets you do: the ? button -->
+    <script src="js/help.js"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ async function togglePoe(port, enable) {
         {poePortConfig: [{port: port, enable: enable}]},
         {poePortConfig: [{port: port, enable: enable ? 0 : 1}]},
         `${action} PoE on port ${port}`);
-    if (result.error) { showStatus('Error: ' + result.error, true); return; }
+    if (result.error) { showPushProblem(result, `${action} PoE on port ${port}`, () => togglePoe(port, enable)); return; }
     showStatus(`PoE ${enable ? 'enabled' : 'disabled'} on port ${port}`, false);
     delete cache[currentSwitchId + ':poe'];
     loadTab('poe');

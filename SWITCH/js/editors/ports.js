@@ -9,7 +9,7 @@ async function editPortDesc(portNum, currentDesc) {
         {switchPortStatus: {rows: [{portNum: portNum, description: newDesc}]}},
         {switchPortStatus: {rows: [{portNum: portNum, description: currentDesc}]}},
         `Change port ${portNum} description from "${currentDesc}" to "${newDesc}"`);
-    if (result.error) { showStatus('Error: ' + result.error, true); return; }
+    if (result.error) { showPushProblem(result, `Port ${portNum} description`, () => editPortDesc(portNum, currentDesc)); return; }
     showStatus('Port ' + portNum + ' description updated', false);
     delete cache[currentSwitchId + ':ports'];
     delete cache[currentSwitchId + ':port-status'];
@@ -52,7 +52,7 @@ function editPortProfile(portNum, currentProfile) {
             {switchPortStatus: {rows: [{portNum: portNum, profileName: newProfile}]}},
             {switchPortStatus: {rows: [{portNum: portNum, profileName: currentProfile}]}},
             `Change port ${portNum} profile from "${currentProfile}" to "${newProfile}"`);
-        if (result.error) { showStatus('Error: ' + result.error, true); return; }
+        if (result.error) { showPushProblem(result, `Port ${portNum} profile`, () => editPortProfile(portNum, currentProfile)); return; }
         showStatus(`Port ${portNum} profile changed to "${newProfile}"`, false);
         delete cache[currentSwitchId + ':ports'];
         delete cache[currentSwitchId + ':port-status'];

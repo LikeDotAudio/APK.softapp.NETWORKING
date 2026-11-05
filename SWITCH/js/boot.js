@@ -119,9 +119,14 @@ async function bootSwitches() {
         let payload;
         try {
             const resp = await fetch('/api/network/candidates');
+            if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
             payload = await resp.json();
         } catch (err) {
-            target.innerHTML = `<p class="error">No inventory, no assumed inventory in ${ASSUMED_INVENTORY}, and /api/network/candidates did not answer either: ${err.message}</p>`;
+            const msg = `No inventory, no assumed inventory in ${ASSUMED_INVENTORY}, and /api/network/candidates did not answer either: ${err.message}`;
+            target.innerHTML = `<p class="error">${swEsc(msg)}</p>`;
+            if (window.APKSoftapp) APKSoftapp.showProblem('fetch_failed', {into: target.firstElementChild || target, subject: 'Switch list',
+                detail: msg, onRetry: () => location.reload(),
+                fix: ['Open this page from the bench shell (APK:OS) so /api/netgear/switches answers, or use + Add to add a switch by hand.']});
             return;
         }
 
@@ -132,7 +137,8 @@ async function bootSwitches() {
             // three different rooms.
             target.innerHTML = inventoryAnswered
                 ? '<p class="muted">No switches configured, and no physical interface to guess from. Use <b>+ Add</b>.</p>'
-                : `<p class="error">Could not reach ${API_BASE}/switches, and no candidates either.</p>`;
+                : `<p class="error">Could not reach ${swEsc(API_BASE)}/switches, and no candidates either.</p>${problemSteps('fetch_failed',
+                    ['Open this page from the bench shell (APK:OS) so the switch inventory answers, or use + Add to add a switch by hand.'])}`;
             return;
         }
 

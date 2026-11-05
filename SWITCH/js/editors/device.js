@@ -8,7 +8,7 @@ async function editDeviceName(currentName) {
     const result = await apiSet(currentSwitchId, '/api/v1/device_name',
         {deviceName: newName}, {deviceName: currentName},
         `Rename switch from "${currentName}" to "${newName}"`);
-    if (result.error) { showStatus('Error: ' + result.error, true); return; }
+    if (result.error) { showPushProblem(result, 'Rename switch', () => editDeviceName(currentName)); return; }
     showStatus('Switch renamed to: ' + newName, false);
     cache = {};
     loadTab('overview');

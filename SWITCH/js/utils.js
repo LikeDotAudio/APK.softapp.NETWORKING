@@ -11,6 +11,37 @@ function showStatus(msg, isError) {
     setTimeout(() => div.remove(), 4000);
 }
 
+// Text for HTML. APKSoftapp.esc when the SDK is loaded, the same rule without it.
+function swEsc(s) {
+    if (window.APKSoftapp) return APKSoftapp.esc(s);
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
+// WHAT TO DO NEXT, for a red panel that is a string of HTML (readFailure is
+// spliced into tab markup, so it cannot carry a live card's buttons). The steps
+// are the catalogue's for that code (contracts/problems/problems.json), caller's
+// first. Empty without the SDK: the panel then says what it always said.
+function problemSteps(code, fix) {
+    if (!window.APKSoftapp) return '';
+    const p = APKSoftapp.problem(code, {fix: fix || []});
+    const steps = (p.fix || []).map(s => `<li>${swEsc(s)}</li>`).join('');
+    return `<div class="muted" style="margin-top:4px;">Why: ${swEsc(p.cause)}</div>`
+        + (steps ? `<div style="margin-top:4px;font-weight:600;">Do this:</div><ol style="margin:2px 0 0 18px;">${steps}</ol>` : '');
+}
+
+// A write (push) the switch, the server or the engine refused: a card with the
+// way back, not a 4-second toast. Falls back to that toast with no SDK.
+function showPushProblem(result, subject, onRetry) {
+    const detail = String((result && result.error) || 'no answer');
+    if (window.APKSoftapp) {
+        const code = /did not reach|not JSON|HTTP 5\d\d/.test(detail) ? 'publish_failed' : 'control_rejected';
+        APKSoftapp.showProblem(code, {subject, detail, onRetry,
+            fix: ['Open the Push Log tab: it records what was sent and what the switch said.']});
+        return;
+    }
+    showStatus('Error: ' + detail, true);
+}
+
 function stat(label, value) {
     return `<div class="device-stat"><div class="label">${label}</div><div class="value">${value || 'N/A'}</div></div>`;
 }
@@ -37,7 +68,9 @@ function stat(label, value) {
 function readFailure(data) {
     if (data?.offNetwork) return offNetworkPanel(data);
     if (data?.switchIsFine === true) return foreignVendorRefusal(data);
-    return `<p class="error">${data?.error ?? 'no answer and no error'}</p>`;
+    const code = data?.problem || 'device_unreachable';
+    return `<div class="error"><p>${swEsc(data?.error ?? 'no answer and no error')}</p>${problemSteps(code,
+        ['Press Refresh to ask the switch again.', 'Check the switch is powered and its address in config/switches.json is right.'])}</div>`;
 }
 
 // THE AMBER PANEL ITSELF, so a fourth thing that is not a fault does not become

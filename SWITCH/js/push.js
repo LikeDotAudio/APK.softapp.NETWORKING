@@ -17,12 +17,12 @@ function requestPush(switchId, endpoint, data, oldValue, description, callback) 
         : '';
     details.innerHTML = `
         ${simulated}
-        <p><strong>Action:</strong> ${description}</p>
-        <p><strong>Endpoint:</strong> ${endpoint}</p>
+        <p><strong>Action:</strong> ${swEsc(description)}</p>
+        <p><strong>Endpoint:</strong> ${swEsc(endpoint)}</p>
         <p style="margin-top:8px;"><strong>Current value:</strong></p>
-        <pre style="background:#0a0a1a;padding:8px;border-radius:4px;color:#888;font-size:12px;max-height:100px;overflow:auto;">${JSON.stringify(oldValue, null, 2)}</pre>
+        <pre style="background:#0a0a1a;padding:8px;border-radius:4px;color:#888;font-size:12px;max-height:100px;overflow:auto;">${swEsc(JSON.stringify(oldValue, null, 2))}</pre>
         <p><strong>New value:</strong></p>
-        <pre style="background:#0a0a1a;padding:8px;border-radius:4px;color:#7fdbca;font-size:12px;max-height:100px;overflow:auto;">${JSON.stringify(data, null, 2)}</pre>
+        <pre style="background:#0a0a1a;padding:8px;border-radius:4px;color:#7fdbca;font-size:12px;max-height:100px;overflow:auto;">${swEsc(JSON.stringify(data, null, 2))}</pre>
     `;
     document.getElementById('pushModal').style.display = 'flex';
 }
