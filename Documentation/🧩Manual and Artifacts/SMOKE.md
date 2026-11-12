@@ -4,12 +4,13 @@ Is `NETWORK.Switch` deployed? Written by `.apk.scripts/smoke.py` from the module
 
 ← [Wiki home](../README.md)
 
-**✅ PASS** — 1/1 checks, since 2026-10-30 12:51 EDT
+**❌ FAIL** — 1/2 checks, since 2026-11-12 00:16 EST
 
 | Check | Target | Result | Detail |
 |---|---|---|---|
-| pushed | [APK.softapp.NETWORKING](https://github.com/LikeDotAudio/APK.softapp.NETWORKING.git) | ✅ | HEAD is on origin |
+| pushed | [APK.softapp.NETWORKING](https://github.com/LikeDotAudio/APK.softapp.NETWORKING.git) | ❌ | 1 commit(s) not pushed |
+| app | `OS/Network` → `PODS/POD.THIN/Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch/SWITCH/index.html` | ✅ | present |
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch`
 
-<!-- smoke:sig 8ab488333251 since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig c5ecfda63824 since 2026-11-12 00:16 EST -->
