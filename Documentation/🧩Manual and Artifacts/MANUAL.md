@@ -27,7 +27,7 @@ The Switch Manager shows and changes network switches. It gives views of Netgear
 
 The line at the top of a view says where the data came from: the bus or HTTP.
 
-A switch button with a dashed frame and a `~` sign is an assumption. Nothing logged into it. Its values are simulated.
+A switch button with a dashed frame and a `~` sign is an assumption. Nothing logged into it. A simulation supplies its values.
 
 ## Change a switch
 
@@ -51,7 +51,7 @@ CAUTION: The server writes the inventory file. Without a server, edit `SWITCH/co
 
 ## Screens
 
-Both pictures use an example inventory with documentation addresses (192.0.2.0/24). The values are simulated.
+Both pictures use an example inventory with documentation addresses (192.0.2.0/24). A simulation supplies the values.
 
 ![Port map of an assumed switch](../%F0%9F%93%B8Shots/port-map.png)
 
