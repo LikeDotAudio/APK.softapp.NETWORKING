@@ -6,7 +6,7 @@
   display (`PODS/POD.THIN/OS/Network/display.json` frames the same `app`). Live switches need the OsApi server.
 - **Anywhere else** (Storage-Portal `:8080`, a static host, `file://`): open `SWITCH/index.html`; with no
   `/api/netgear/` the page draws the committed inventory as *assumed* switches answered by the simulator.
-- **Tests**: `node --test SWITCH/test/*.test.js` — contracts on recorded responses, routing, simulator, shell-bus version ([CONTRACTS.md](../CONTRACTS.md)).
+- **Tests**: `node --test SWITCH/test/*.test.js` — contracts on recorded responses, routing, simulator, shell-bus version ([CONTRACTS.md](../%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md)).
 
 Views: Visualize, Ports, MAC / Neighbors, PoE, LAG, VLANs, Trunks, QoS, MIB (SNMP), Push Log, Manage Switches,
 Switch Status. Inventory: `SWITCH/config/switches.json` (hand-edited); audit trail: `SWITCH/config/pushlog.json`
@@ -36,6 +36,10 @@ MIB tab — tabs/mib.js, SNMP_BASE = /plugins/snmp/ (PLUGIN.SNMP engine):
 Server side: `PODS/POD.THIN/WEB.OsApi/SRC/netgear_switches.py` (routes, `VENDORS`, push log) runs
 `netgear-cli` from `PODS/POD.THICK/PLUGINS/PLUGIN.NETGEAR/SRC/apkaudio-netgear`. The shell's bus store is
 `PODS/POD.THIN/OS/Network/switch-bus/switch-bus.js`.
+
+## Tables
+
+The tabs build HTML strings with table slots; `mountTables()` (`js/tables.js`) makes each slot an `APKTable`. Cells are text or DOM nodes, never HTML.
 
 ## Files
 

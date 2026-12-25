@@ -14,6 +14,8 @@
 
 ---
 
+**Docs:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 ## ⚙️ Repository Overview
 A standalone Git repository mounted at `PODS/POD.THIN/Softapps/HARDWARE_AND_NETWORK/NETWORK.Switch`.
 
@@ -74,7 +76,7 @@ POST   /plugins/snmp/api/set   {oid, widget, value, host}
 * **Declared topic**: `APK.audio/Gui/Softapps/Networking/Switch` (manifest only — the page publishes nothing).
 * **Run**: inside the shell (served with the OsApi `server.py`) for live switches; open `SWITCH/index.html` from any static host or disk to get the assumed, simulated inventory.
 * **Auto-refresh**: inside the shell it redraws when the bus says something new (no poll); elsewhere it falls back to a 5-second timer.
-* **Tests**: `node --test SWITCH/test/*.test.js` (11). Contracts: [Documentation/CONTRACTS.md](Documentation/CONTRACTS.md).
+* **Tests**: `node --test SWITCH/test/*.test.js` (17). Contracts: [CONTRACTS](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md).
 * **After edits**: Soft Apps are baked into the `WEB.Frontend-Assets` (web-static) image; Storage-Portal (`:8080`) proxies `/APK:Softapps/` to it (PLAN-3421.01). Rebuild with `up-stack.sh WEB.Frontend-Assets` for a running bench to see a change.
 * **Remote Repository**: `https://github.com/LikeDotAudio/APK.softapp.NETWORKING.git`
 

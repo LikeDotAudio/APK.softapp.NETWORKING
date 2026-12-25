@@ -9,5 +9,6 @@ How to use it and how it is built.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — NETWORK.Switch |
 | [INTERFACES.md](INTERFACES.md) | APK.softapp.NETWORKING — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | Manual: Switch Manager |
 | [SMOKE.md](SMOKE.md) | Smoke test — NETWORK.Switch |
 <!-- /wiki:index -->
