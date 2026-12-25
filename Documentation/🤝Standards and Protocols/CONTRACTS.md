@@ -51,6 +51,21 @@ Read through `window.parent.OS` only when framed in the shell (`SWITCH/js/bus.js
 | `DELETE /api/netgear/switches/<id>` | remove a switch | `SWITCH/js/switches.js:303` |
 | `POST /api/netgear/switches/<id>/set` `{endpoint, data, old_value}` | one confirmed change | `SWITCH/js/push.js:49` |
 
+## Switch endpoints named in `/set`
+
+The `endpoint` value is the switch vendor's own API path. The page sends it in the `/set` body. The simulator accepts the same four.
+
+| `endpoint` | Change | Sent from |
+|---|---|---|
+| `/api/v1/device_name` | switch name, `{deviceName}` | `SWITCH/js/editors/device.js:8` |
+| `/api/v1/swcfg_poe` | PoE port state | `SWITCH/js/editors/poe.js:7` |
+| `/api/v1/swcfg_ports_ex` | port description and profile | `SWITCH/js/editors/ports.js:8`, `:51` |
+| `/api/v1/arp_table_flush` | flush the ARP table | `SWITCH/js/tabs/neighbors.js:15` |
+
+## Bus data, through the shell
+
+The page shows the retained tables of `APK.audio/System/Protocols/netgear/Device/{host}/…`. The shell reads the bus and gives them to the page through `OS.switchBus` (`SWITCH/js/bus.js:6`). The page does not subscribe.
+
 ## Page parameters and globals
 
 | Name | Meaning | Kept by |
