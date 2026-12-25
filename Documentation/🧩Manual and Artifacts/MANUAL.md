@@ -27,7 +27,7 @@ The Switch Manager shows and changes network switches. It gives views of Netgear
 
 The line at the top of a view says where the data came from: the bus or HTTP.
 
-A switch button with a dashed frame and a `~` sign is assumed. Nothing has logged into it. Its values are simulated.
+A switch button with a dashed frame and a `~` sign is an assumption. Nothing logged into it. Its values are simulated.
 
 ## Change a switch
 
